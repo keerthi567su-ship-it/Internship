@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Modern E-Commerce Store</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-slate-900 selection:text-white">
+
+    <!-- ==================== FULL-SCREEN LOGIN GATE ==================== -->
+    <div id="auth-gate" class="min-h-screen w-full flex flex-col justify-between bg-slate-50 px-4 py-8 sm:px-6">
+        <!-- Top Brand Bar -->
+        <div class="max-w-md w-full mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-slate-900">AURA</span>
+            </div>
+            <button 
+                type="button" 
+                onclick="openSupportModal()"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+            >
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                <span>Support &amp; Store</span>
+            </button>
+        </div>
+
+        <!-- Centered Clean Login Card -->
+        <div class="w-full max-w-md mx-auto my-auto py-8">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <h1 id="auth-heading" class="text-2xl font-bold tracking-tight text-slate-900">Sign in to AURA</h1>
+                    <p id="auth-subheading" class="text-sm text-slate-500 mt-1">
+                        Enter your account details to access the store.
+                    </p>
+                </div>
+
+                <!-- Segmented Switch: Sign In / Create Account -->
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 text-xs font-semibold mb-6">
+                    <button 
+                        type="button"
+                        id="tab-signin" 
+                        onclick="switchAuthTab('signin')"
+                        class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all"
+                    >
+                        Sign In
+                    </button>
+                    <button 
+                        type="button"
+                        id="tab-signup" 
+                        onclick="switchAuthTab('signup')"
+                        class="py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all"
+                    >
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Login / Sign Up Form -->
+                <form id="auth-form" class="space-y-4" novalidate>
+                    <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="auth-error-text">Please enter valid credentials.</span>
+                    </div>
+
+                    <!-- Full Name (Create Account Only) -->
+                    <div id="auth-name-group" class="hidden space-y-1.5">
+                        <label for="auth-name" class="block text-xs font-semibold text-slate-700">Full Name</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="auth-name" 
+                                placeholder="Arjun Sharma"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Email or Phone -->
+                    <div class="space-y-1.5">
+                        <label for="auth-identifier" class="block text-xs font-semibold text-slate-700">Email or Mobile Number</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="auth-identifier" 
+                                placeholder="arjun@example.in or +91 98400 12345"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="auth-password" class="block text-xs font-semibold text-slate-700">Password</label>
+                            <button 
+                                type="button" 
+                                onclick="fillDemoCredentials()" 
+                                class="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                            >
+                                Use Demo Account
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="lock" class="w-4 h-4"></i>
+                            </div>
+                            <input 
+                                type="password" 
+                                id="auth-password" 
+                                placeholder="Minimum 4 characters"
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                            >
+                            <button 
+                                type="button" 
+                                id="toggle-password-btn"
+                                aria-label="Toggle password visibility"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700"
+                            >
+                                <i data-lucide="eye" id="password-eye-icon" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        id="auth-submit-btn"
+                        class="w-full py-3 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2 transition-all mt-2"
+                    >
+                        <span>Sign In &amp; Enter Store</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bottom Footer Note -->
+        <div class="max-w-md w-full mx-auto text-center text-xs text-slate-400">
+            <p>&copy; 2026 AURA Store &bull; Chennai Flagship &amp; Pan-India Delivery</p>
+        </div>
+    </div>
+
+    <!-- ==================== ORIGINAL AURA STOREFRONT ==================== -->
+    <div id="storefront-app" class="hidden min-h-screen flex flex-col">
+
+        <!-- ==================== STICKY NAVIGATION HEADER ==================== -->
+        <header class="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                    
+                    <!-- Brand Logo -->
+                    <a href="#" onclick="resetCatalogFilters(event)" class="flex items-center gap-2.5 group shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-600 transition-colors duration-200">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight text-slate-900">AURA</span>
+                    </a>
+
+                    <!-- Search Bar (Desktop & Tablet) -->
+                    <div class="hidden md:flex flex-1 max-w-md mx-6">
+                        <div class="relative w-full">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="search-input-desktop"
+                                placeholder="Search products, categories..." 
+                                class="w-full pl-10 pr-9 py-2 bg-slate-100/80 border border-transparent rounded-full text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                            >
+                            <button id="clear-search-desktop" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Actions: User Dropdown & Cart Trigger -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <!-- Account Menu -->
+                        <div class="relative" id="account-menu-container">
+                            <button 
+                                id="user-profile-btn"
+                                aria-label="Account Menu"
+                                class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 flex items-center gap-2 text-xs sm:text-sm font-medium transition-all"
+                            >
+                                <span id="user-avatar-initials" class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center uppercase">A</span>
+                                <span id="user-display-name" class="hidden sm:inline max-w-[100px] truncate">Member</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+                            </button>
+
+                            <!-- Dropdown -->
+                            <div 
+                                id="user-dropdown" 
+                                class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2 z-50"
+                            >
+                                <div class="px-4 py-2.5 border-b border-slate-100">
+                                    <p id="dropdown-user-name" class="text-sm font-semibold text-slate-900 truncate">Member</p>
+                                    <p id="dropdown-user-email" class="text-xs text-slate-500 truncate">member@aura.in</p>
+                                </div>
+                                <button 
+                                    type="button"
+                                    onclick="openOrdersModal(); closeUserDropdown();"
+                                    class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"
+                                >
+                                    <i data-lucide="package" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span>Order History</span>
+                                </button>
+                                <button 
+                                    type="button"
+                                    onclick="openSupportModal(); closeUserDropdown();"
+                                    class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"
+                                >
+                                    <i data-lucide="headphones" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span>Customer Support &amp; Store</span>
+                                </button>
+                                <button 
+                                    id="logout-btn"
+                                    class="w-full px-4 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors mt-1"
+                                >
+                                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                                    <span>Sign Out</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Shopping Cart Trigger -->
+                        <button 
+                            id="open-cart-btn"
+                            aria-label="Open shopping cart"
+                            class="relative p-2.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                        >
+                            <i data-lucide="shopping-cart" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                            <span 
+                                id="cart-badge" 
+                                class="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-slate-900 rounded-full shadow-xs transition-transform duration-200"
+                            >
+                                0
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Search Bar -->
+                <div class="pb-3 md:hidden">
+                    <div class="relative w-full">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="search-input-mobile"
+                            placeholder="Search products, categories..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100/80 border border-transparent rounded-full text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-300 transition-all"
+                        >
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== HERO BANNER ==================== -->
+        <section class="relative overflow-hidden bg-slate-900 text-white">
+            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#6366f1_1px,transparent_1px)] [background-size:20px_20px]"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="max-w-xl text-center md:text-left space-y-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                        New Season Essentials
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+                        Curated design for everyday living.
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Explore minimalist audio gear, timeless accessories, and precision-crafted essentials built to elevate your daily routine.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                        <a 
+                            href="#catalog-section" 
+                            class="px-6 py-3 rounded-full bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-all shadow-lg shadow-black/20 active:scale-95"
+                        >
+                            Shop Collection
+                        </a>
+                        <button 
+                            type="button"
+                            onclick="openSupportModal()"
+                            class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium text-sm transition-all"
+                        >
+                            Flagship Store &amp; Support
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Decorative Highlight Card -->
+                <div class="hidden sm:grid grid-cols-2 gap-3 w-full max-w-sm shrink-0">
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-2">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
+                            <i data-lucide="truck" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-semibold text-sm">Free Pan-India Shipping</h3>
+                        <p class="text-xs text-slate-400">Complimentary insured delivery on all orders.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs space-y-2">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-semibold text-sm">2-Year Warranty</h3>
+                        <p class="text-xs text-slate-400">Guaranteed quality &amp; 30-day returns.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CATALOG & CONTROLS ==================== -->
+        <main id="catalog-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            
+            <!-- Filter & Sort Toolbar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Featured Products</h2>
+                    <p id="results-count" class="text-xs sm:text-sm text-slate-500 mt-0.5">Showing all 8 products</p>
+                </div>
+
+                <!-- Category Pills & Sort Dropdown -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Category Filter Pills -->
+                    <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+
+                    <!-- Sort Selector -->
+                    <div class="relative shrink-0">
+                        <select 
+                            id="sort-select"
+                            aria-label="Sort products"
+                            class="w-full sm:w-auto appearance-none pl-3.5 pr-9 py-2 bg-white border border-slate-200 rounded-full text-xs sm:text-sm font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer"
+                        >
+                            <option value="featured">Sort: Featured</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div 
+                id="product-grid" 
+                class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            >
+                <!-- Product cards injected by JavaScript -->
+            </div>
+
+            <!-- Empty Search / Filter State -->
+            <div id="empty-state" class="hidden py-16 text-center max-w-md mx-auto">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                    <i data-lucide="search-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-900">No matching products</h3>
+                <p class="text-sm text-slate-500 mt-1">We couldn't find any items matching your current search or filter criteria.</p>
+                <button 
+                    id="reset-filters-btn"
+                    class="mt-4 px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+                >
+                    Reset Filters
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== FOOTER WITH SUPPORT & LOCATION ==================== -->
+        <footer class="bg-white border-t border-slate-200 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Brand -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            </div>
+                            <span class="font-bold text-slate-900 tracking-tight text-lg">AURA</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Minimalist audio gear, precision accessories, and everyday essentials designed for modern living across India.
+                        </p>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Shop</h4>
+                        <ul class="space-y-2 text-xs text-slate-500">
+                            <li><button type="button" onclick="navFilterCategory('All')" class="hover:text-slate-900 transition-colors">All Products</button></li>
+                            <li><button type="button" onclick="navFilterCategory('Electronics')" class="hover:text-slate-900 transition-colors">Electronics</button></li>
+                            <li><button type="button" onclick="navFilterCategory('Accessories')" class="hover:text-slate-900 transition-colors">Accessories</button></li>
+                            <li><button type="button" onclick="navFilterCategory('Apparel')" class="hover:text-slate-900 transition-colors">Apparel</button></li>
+                        </ul>
+                    </div>
+
+                    <!-- Customer Support -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Customer Support</h4>
+                        <ul class="space-y-2 text-xs text-slate-600">
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="phone" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                <a href="tel:+914448137920" class="font-semibold hover:text-slate-900">+91 44 4813 7920</a>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="headphones" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                <a href="tel:18001028724" class="font-semibold hover:text-slate-900">1800-102-8724 (Toll-Free)</a>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="mail" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                <a href="mailto:support@aurastore.in" class="hover:text-slate-900">support@aurastore.in</a>
+                            </li>
+                            <li class="text-[11px] text-slate-400">Mon – Sat, 9:00 AM – 9:00 PM IST</li>
+                        </ul>
+                    </div>
+
+                    <!-- Flagship Location -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Flagship Store Location</h4>
+                        <div class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-semibold text-slate-900">AURA Experience Store</p>
+                                <p>No. 42, 2nd Avenue, Anna Nagar East, Chennai, Tamil Nadu 600040</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button 
+                                type="button" 
+                                onclick="openSupportModal()"
+                                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors"
+                            >
+                                View Map &amp; Hours
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="copyStoreAddress()"
+                                class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors"
+                            >
+                                Copy Address
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                    <p>&copy; 2026 AURA Store. All prices in Indian Rupees (₹).</p>
+                    <p>Free shipping &amp; 18% GST invoicing available at checkout.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- ==================== SLIDE-OUT SHOPPING CART DRAWER ==================== -->
+        <div 
+            id="cart-backdrop" 
+            class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"
+        ></div>
+
+        <aside 
+            id="cart-drawer" 
+            aria-label="Shopping cart drawer"
+            class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+        >
+            <!-- Drawer Header -->
+            <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-slate-900"></i>
+                    <h2 class="text-lg font-bold text-slate-900">Your Cart</h2>
+                    <span id="drawer-item-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0 items</span>
+                </div>
+                <button 
+                    id="close-cart-btn" 
+                    aria-label="Close shopping cart"
+                    class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Cart items rendered dynamically -->
+            </div>
+
+            <!-- Cart Footer / Summary -->
+            <div id="cart-footer" class="border-t border-slate-200 bg-slate-50/70 p-6 space-y-4 hidden">
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal" class="font-medium text-slate-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Shipping</span>
+                        <span class="text-emerald-600 font-medium">Free</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-xs">
+                        <span>Estimated GST (18%)</span>
+                        <span id="cart-tax">₹0</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200 flex justify-between text-base font-bold text-slate-900">
+                        <span>Total</span>
+                        <span id="cart-total">₹0</span>
+                    </div>
+                </div>
+
+                <button 
+                    id="checkout-btn"
+                    class="w-full py-3.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2 transition-all"
+                >
+                    <span>Proceed to Payment</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+    </div> <!-- End #storefront-app -->
+
+    <!-- ==================== ORDER HISTORY MODAL ==================== -->
+    <div 
+        id="orders-modal-backdrop" 
+        class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4"
+    >
+        <div 
+            id="orders-modal-panel"
+            class="bg-white w-full max-w-lg max-h-[85vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col transform scale-95 transition-transform duration-300"
+        >
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="package" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-base font-bold text-slate-900">Order History</h3>
+                </div>
+                <button 
+                    id="close-orders-btn" 
+                    aria-label="Close order history modal"
+                    class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="orders-list-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Past orders rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOMER SUPPORT & STORE LOCATION MODAL ==================== -->
+    <div 
+        id="support-modal-backdrop" 
+        class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4"
+    >
+        <div 
+            id="support-modal-panel"
+            class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden transform scale-95 transition-transform duration-300"
+        >
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="headphones" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-base font-bold text-slate-900">Customer Support &amp; Store</h3>
+                </div>
+                <button 
+                    id="close-support-btn" 
+                    aria-label="Close support modal"
+                    class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Customer Care Helpline</p>
+                    <div class="space-y-1.5 text-sm">
+                        <a href="tel:+914448137920" class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 transition-colors">
+                            <span class="text-slate-600 text-xs">Chennai Direct</span>
+                            <span class="font-bold text-slate-900">+91 44 4813 7920</span>
+                        </a>
+                        <a href="tel:18001028724" class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 transition-colors">
+                            <span class="text-slate-600 text-xs">India Toll-Free</span>
+                            <span class="font-bold text-slate-900">1800-102-8724</span>
+                        </a>
+                    </div>
+                    <p class="text-xs text-slate-500">Email: <a href="mailto:support@aurastore.in" class="text-indigo-600 font-medium">support@aurastore.in</a></p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-3">
+                    <div class="flex items-start gap-2.5">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                        <div class="text-xs text-slate-700 leading-relaxed">
+                            <p class="font-bold text-slate-900 text-sm">AURA Flagship Store</p>
+                            <p class="mt-0.5">No. 42, 2nd Avenue, Anna Nagar East, Chennai, Tamil Nadu 600040, India</p>
+                            <p class="text-slate-500 mt-1.5">Hours: Mon – Sat, 10:00 AM – 8:30 PM</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <a 
+                            href="https://maps.google.com/?q=Anna+Nagar+2nd+Avenue+Chennai+600040" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center transition-colors"
+                        >
+                            Open Google Maps
+                        </a>
+                        <button 
+                            type="button" 
+                            onclick="copyStoreAddress()"
+                            class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                        >
+                            Copy Address
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div 
+        id="toast-notification" 
+        role="status"
+        aria-live="polite"
+        class="fixed bottom-5 right-5 z-[60] flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl transform translate-y-4 opacity-0 pointer-events-none transition-all duration-300"
+    >
+        <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="check" class="w-4 h-4"></i>
+        </div>
+        <span id="toast-message">Added to cart</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // -------------------- 1. PRODUCT DATA (INR ₹) --------------------
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: 'Aether Studio ANC Headphones',
+                category: 'Electronics',
+                price: 24999,
+                rating: 4.9,
+                badge: 'Bestseller',
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+                description: 'Adaptive noise cancellation with 40-hour battery life and spatial audio.'
+            },
+            {
+                id: 2,
+                name: 'Chronos Minimalist Watch',
+                category: 'Accessories',
+                price: 18499,
+                rating: 4.8,
+                badge: 'Limited',
+                image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+                description: 'Brushed 316L stainless steel case with sapphire crystal and Italian leather strap.'
+            },
+            {
+                id: 3,
+                name: 'Merino Structured Overcoat',
+                category: 'Apparel',
+                price: 12999,
+                rating: 4.7,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+                description: 'Tailored relaxed silhouette woven from breathable Australian merino wool blend.'
+            },
+            {
+                id: 4,
+                name: 'Lumina Architectural Desk Lamp',
+                category: 'Electronics',
+                price: 8999,
+                rating: 4.6,
+                badge: 'New',
+                image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
+                description: 'Stepless warm-to-cool color temperature control with integrated wireless charging base.'
+            },
+            {
+                id: 5,
+                name: 'Nomad Full-Grain Leather Tote',
+                category: 'Accessories',
+                price: 14499,
+                rating: 4.9,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
+                description: 'Handcrafted vegetable-tanned leather bag with padded 16-inch laptop sleeve.'
+            },
+            {
+                id: 6,
+                name: 'Essential Heavyweight Tee',
+                category: 'Apparel',
+                price: 2999,
+                rating: 4.5,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
+                description: '280 GSM organic combed cotton jersey with a structured boxy drape.'
+            },
+            {
+                id: 7,
+                name: 'Keystone Wireless Mechanical Keyboard',
+                category: 'Electronics',
+                price: 13499,
+                rating: 4.8,
+                badge: 'Popular',
+                image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
+                description: 'CNC aluminum 75% layout with hot-swappable tactile switches and PBT keycaps.'
+            },
+            {
+                id: 8,
+                name: 'Solstice Polarized Sunglasses',
+                category: 'Accessories',
+                price: 9499,
+                rating: 4.7,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
+                description: 'Hand-cured cellulose acetate frames fitted with anti-reflective UV400 lenses.'
+            }
+        ];
+
+        // -------------------- 2. CURRENCY & IMAGE FALLBACK --------------------
+        function formatINR(amount) {
+            return '₹' + Math.round(amount).toLocaleString('en-IN');
+        }
+
+        function handleImageError(imgElement, productName) {
+            const safeLabel = encodeURIComponent(productName);
+            imgElement.onerror = null;
+            imgElement.src = `data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Crect width='600' height='600' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='48%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,sans-serif' font-weight='700' font-size='22' fill='%2364748b'%3EAURA STORE%3C/text%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,sans-serif' font-size='14' fill='%2394a3b8'%3E${safeLabel}%3C/text%3E%3C/svg%3E`;
+        }
+
+        // -------------------- 3. APPLICATION STATE --------------------
+        let state = {
+            cart: [],
+            orders: [],
+            selectedCategory: 'All',
+            searchQuery: '',
+            sortBy: 'featured',
+            user: null,
+            authMode: 'signin',
+            paymentMethod: 'upi'
+        };
+
+        try {
+            const savedCart = localStorage.getItem('aura_cart_v1');
+            if (savedCart) state.cart = JSON.parse(savedCart);
+            const savedOrders = localStorage.getItem('aura_orders_v1');
+            if (savedOrders) state.orders = JSON.parse(savedOrders);
+            const savedUser = localStorage.getItem('aura_user_v1');
+            if (savedUser) state.user = JSON.parse(savedUser);
+        } catch (e) {
+            console.warn('Could not read from localStorage:', e);
+        }
+
+        const saveCart = () => {
+            try { localStorage.setItem('aura_cart_v1', JSON.stringify(state.cart)); } catch (e) {}
+        };
+        const saveOrders = () => {
+            try { localStorage.setItem('aura_orders_v1', JSON.stringify(state.orders)); } catch (e) {}
+        };
+        const saveUserSession = () => {
+            try {
+                if (state.user) {
+                    localStorage.setItem('aura_user_v1', JSON.stringify(state.user));
+                } else {
+                    localStorage.removeItem('aura_user_v1');
+                }
+            } catch (e) {}
+        };
+
+        // -------------------- 4. DOM ELEMENTS --------------------
+        const authGateEl = document.getElementById('auth-gate');
+        const storefrontAppEl = document.getElementById('storefront-app');
+        const authForm = document.getElementById('auth-form');
+        const authNameGroup = document.getElementById('auth-name-group');
+        const authNameInput = document.getElementById('auth-name');
+        const authIdentifierInput = document.getElementById('auth-identifier');
+        const authPasswordInput = document.getElementById('auth-password');
+        const togglePasswordBtn = document.getElementById('toggle-password-btn');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const authErrorBox = document.getElementById('auth-error-box');
+        const authErrorText = document.getElementById('auth-error-text');
+        const authHeading = document.getElementById('auth-heading');
+        const authSubheading = document.getElementById('auth-subheading');
+
+        const userProfileBtn = document.getElementById('user-profile-btn');
+        const userDropdown = document.getElementById('user-dropdown');
+        const userAvatarInitials = document.getElementById('user-avatar-initials');
+        const userDisplayName = document.getElementById('user-display-name');
+        const dropdownUserName = document.getElementById('dropdown-user-name');
+        const dropdownUserEmail = document.getElementById('dropdown-user-email');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const productGrid = document.getElementById('product-grid');
+        const categoryFilters = document.getElementById('category-filters');
+        const sortSelect = document.getElementById('sort-select');
+        const resultsCount = document.getElementById('results-count');
+        const emptyState = document.getElementById('empty-state');
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        const searchDesktop = document.getElementById('search-input-desktop');
+        const searchMobile = document.getElementById('search-input-mobile');
+        const clearSearchDesktop = document.getElementById('clear-search-desktop');
+
+        const cartBackdrop = document.getElementById('cart-backdrop');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const openCartBtn = document.getElementById('open-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartFooter = document.getElementById('cart-footer');
+        const cartBadge = document.getElementById('cart-badge');
+        const drawerItemCount = document.getElementById('drawer-item-count');
+        const cartSubtotalEl = document.getElementById('cart-subtotal');
+        const cartTaxEl = document.getElementById('cart-tax');
+        const cartTotalEl = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        const supportModalBackdrop = document.getElementById('support-modal-backdrop');
+        const supportModalPanel = document.getElementById('support-modal-panel');
+        const closeSupportBtn = document.getElementById('close-support-btn');
+
+        const ordersModalBackdrop = document.getElementById('orders-modal-backdrop');
+        const ordersModalPanel = document.getElementById('orders-modal-panel');
+        const closeOrdersBtn = document.getElementById('close-orders-btn');
+        const ordersListContainer = document.getElementById('orders-list-container');
+
+        const toastEl = document.getElementById('toast-notification');
+        const toastMsgEl = document.getElementById('toast-message');
+        let toastTimeout;
+
+        // -------------------- 5. LOGIN GATE LOGIC --------------------
+        function renderAuthUI() {
+            if (state.user) {
+                authGateEl.classList.add('hidden');
+                storefrontAppEl.classList.remove('hidden');
+
+                const initials = state.user.name
+                    .split(' ')
+                    .map(p => p[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+                userAvatarInitials.textContent = initials || 'A';
+                userDisplayName.textContent = state.user.name.split(' ')[0];
+                dropdownUserName.textContent = state.user.name;
+                dropdownUserEmail.textContent = state.user.identifier;
+            } else {
+                storefrontAppEl.classList.add('hidden');
+                authGateEl.classList.remove('hidden');
+                userDropdown.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        window.switchAuthTab = function(mode) {
+            state.authMode = mode;
+            authErrorBox.classList.add('hidden');
+            const tabSignin = document.getElementById('tab-signin');
+            const tabSignup = document.getElementById('tab-signup');
+
+            if (mode === 'signup') {
+                tabSignup.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all';
+                tabSignin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all';
+                authNameGroup.classList.remove('hidden');
+                authHeading.textContent = 'Create an account';
+                authSubheading.textContent = 'Register to browse and shop the AURA collection.';
+                authSubmitBtn.innerHTML = '<span>Create Account &amp; Enter</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            } else {
+                tabSignin.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all';
+                tabSignup.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all';
+                authNameGroup.classList.add('hidden');
+                authHeading.textContent = 'Sign in to AURA';
+                authSubheading.textContent = 'Enter your account details to access the store.';
+                authSubmitBtn.innerHTML = '<span>Sign In &amp; Enter Store</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            }
+            lucide.createIcons();
+        };
+
+        window.fillDemoCredentials = function() {
+            if (state.authMode === 'signup') {
+                authNameInput.value = 'Arjun Sharma';
+            }
+            authIdentifierInput.value = 'arjun.sharma@aurastore.in';
+            authPasswordInput.value = 'aura2026';
+            authErrorBox.classList.add('hidden');
+        };
+
+        togglePasswordBtn.addEventListener('click', () => {
+            const isHidden = authPasswordInput.type === 'password';
+            authPasswordInput.type = isHidden ? 'text' : 'password';
+            const eyeIcon = document.getElementById('password-eye-icon');
+            eyeIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const identifier = authIdentifierInput.value.trim();
+            const password = authPasswordInput.value.trim();
+            const fullName = authNameInput.value.trim();
+
+            if (state.authMode === 'signup' && fullName.length < 2) {
+                authErrorText.textContent = 'Please enter your full name.';
+                authErrorBox.classList.remove('hidden');
+                return;
+            }
+            if (!identifier) {
+                authErrorText.textContent = 'Please enter your email address or mobile number.';
+                authErrorBox.classList.remove('hidden');
+                return;
+            }
+            if (password.length < 4) {
+                authErrorText.textContent = 'Password must be at least 4 characters.';
+                authErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            let resolvedName = fullName;
+            if (!resolvedName) {
+                if (identifier.includes('@')) {
+                    const localPart = identifier.split('@')[0].replace(/[._-]/g, ' ');
+                    resolvedName = localPart.replace(/\b\w/g, c => c.toUpperCase());
+                } else {
+                    resolvedName = 'AURA Member';
+                }
+            }
+
+            state.user = {
+                name: resolvedName,
+                identifier: identifier
+            };
+            saveUserSession();
+            renderAuthUI();
+            authForm.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Welcome, ${state.user.name}`);
+        });
+
+        // -------------------- 6. STOREFRONT RENDERING --------------------
+        function renderCategories() {
+            const categories = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+            categoryFilters.innerHTML = categories.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                return `
+                    <button 
+                        onclick="setCategory('${cat}')"
+                        class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-slate-900 text-white shadow-xs' 
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredProducts() {
+            let filtered = PRODUCTS.filter(product => {
+                const matchesCategory = state.selectedCategory === 'All' || product.category === state.selectedCategory;
+                const q = state.searchQuery.toLowerCase().trim();
+                const matchesSearch = product.name.toLowerCase().includes(q) || 
+                                      product.category.toLowerCase().includes(q) ||
+                                      product.description.toLowerCase().includes(q);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (state.sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            }
+            return filtered;
+        }
+
+        function renderProducts() {
+            const filteredProducts = getFilteredProducts();
+            
+            resultsCount.textContent = filteredProducts.length === PRODUCTS.length 
+                ? `Showing all ${PRODUCTS.length} products` 
+                : `Showing ${filteredProducts.length} of ${PRODUCTS.length} products`;
+
+            if (filteredProducts.length === 0) {
+                productGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            productGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            productGrid.innerHTML = filteredProducts.map(product => {
+                const inCartItem = state.cart.find(item => item.id === product.id);
+                const qtyInCart = inCartItem ? inCartItem.qty : 0;
+
+                return `
+                    <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-xl hover:border-slate-300/80 transition-all duration-300 flex flex-col">
+                        <!-- Image Wrapper -->
+                        <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                            <img 
+                                src="${product.image}" 
+                                alt="${product.name}" 
+                                loading="lazy"
+                                onerror="handleImageError(this, '${product.name.replace(/'/g, "\\'")}')"
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                            >
+                            ${product.badge ? `
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-white/95 backdrop-blur-xs text-slate-900 shadow-xs">
+                                    ${product.badge}
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+                                    <span class="font-medium text-indigo-600">${product.category}</span>
+                                    <span class="flex items-center gap-1 font-medium text-slate-700">
+                                        <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                        ${product.rating}
+                                    </span>
+                                </div>
+                                <h3 class="font-semibold text-slate-900 text-base leading-snug group-hover:text-indigo-600 transition-colors line-clamp-1">
+                                    ${product.name}
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                                    ${product.description}
+                                </p>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <span class="text-lg font-bold text-slate-900">${formatINR(product.price)}</span>
+                                <button 
+                                    onclick="addToCart(${product.id})"
+                                    class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 ${
+                                        qtyInCart > 0
+                                        ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                        : 'bg-slate-900 text-white hover:bg-slate-800'
+                                    }"
+                                >
+                                    <i data-lucide="${qtyInCart > 0 ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                                    <span>${qtyInCart > 0 ? `In Cart (${qtyInCart})` : 'Add to Cart'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // -------------------- 7. FILTER, SEARCH & CART ACTIONS --------------------
+        window.setCategory = function(cat) {
+            state.selectedCategory = cat;
+            renderCategories();
+            renderProducts();
+        };
+
+        window.navFilterCategory = function(cat) {
+            state.selectedCategory = cat;
+            state.searchQuery = '';
+            if (searchDesktop) searchDesktop.value = '';
+            if (searchMobile) searchMobile.value = '';
+            if (clearSearchDesktop) clearSearchDesktop.classList.add('hidden');
+            renderCategories();
+            renderProducts();
+            document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.resetCatalogFilters = function(e) {
+            if (e) e.preventDefault();
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            state.sortBy = 'featured';
+            if (searchDesktop) searchDesktop.value = '';
+            if (searchMobile) searchMobile.value = '';
+            if (clearSearchDesktop) clearSearchDesktop.classList.add('hidden');
+            if (sortSelect) sortSelect.value = 'featured';
+            renderCategories();
+            renderProducts();
+        };
+
+        window.addToCart = function(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = state.cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ ...product, qty: 1 });
+            }
+            saveCart();
+            renderCart();
+            renderProducts();
+            showToast(`Added ${product.name} to cart`);
+        };
+
+        window.updateCartQty = function(productId, delta) {
+            const item = state.cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                state.cart = state.cart.filter(i => i.id !== productId);
+            }
+            saveCart();
+            renderCart();
+            renderProducts();
+        };
+
+        window.removeFromCart = function(productId) {
+            state.cart = state.cart.filter(i => i.id !== productId);
+            saveCart();
+            renderCart();
+            renderProducts();
+            showToast('Item removed from cart');
+        };
+
+        window.renderCart = function() {
+            const { totalItems, subtotal, tax, grandTotal } = getCartTotals();
+
+            cartBadge.textContent = totalItems;
+            drawerItemCount.textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+            cartSubtotalEl.textContent = formatINR(subtotal);
+            cartTaxEl.textContent = formatINR(tax);
+            cartTotalEl.textContent = formatINR(grandTotal);
+
+            if (state.cart.length === 0) {
+                cartFooter.classList.add('hidden');
+                cartItemsContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-900">Your cart is empty</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-[220px]">Looks like you haven't added anything to your bag yet.</p>
+                        <button 
+                            type="button" 
+                            onclick="closeCart()"
+                            class="mt-5 px-5 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                        >
+                            Continue Shopping
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            cartFooter.classList.remove('hidden');
+            cartItemsContainer.innerHTML = state.cart.map(item => `
+                <div class="flex gap-3.5 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <img 
+                        src="${item.image}" 
+                        alt="${item.name}" 
+                        onerror="handleImageError(this, '${item.name.replace(/'/g, "\\'")}')"
+                        class="w-16 h-16 rounded-xl object-cover bg-white shrink-0 border border-slate-200/60"
+                    >
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${item.name}</h4>
+                            <button 
+                                type="button" 
+                                onclick="removeFromCart(${item.id})"
+                                aria-label="Remove item"
+                                class="text-slate-400 hover:text-rose-600 transition-colors shrink-0"
+                            >
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
+                                <button type="button" onclick="updateCartQty(${item.id}, -1)" class="w-6 h-6 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-600">
+                                    <i data-lucide="minus" class="w-3 h-3"></i>
+                                </button>
+                                <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+                                <button type="button" onclick="updateCartQty(${item.id}, 1)" class="w-6 h-6 rounded-md hover:bg-slate-100 flex items-center justify-center text-slate-600">
+                                    <i data-lucide="plus" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                            <span class="text-xs sm:text-sm font-bold text-slate-900">${formatINR(item.price * item.qty)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        };
+
+        window.openCart = function() {
+            cartBackdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                cartBackdrop.classList.remove('opacity-0');
+                cartDrawer.classList.remove('translate-x-full');
+            });
+            document.body.classList.add('overflow-hidden');
+        };
+
+        window.closeCart = function() {
+            cartBackdrop.classList.add('opacity-0');
+            cartDrawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                cartBackdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }, 300);
+        };
+
+        // Fallback alias so any stray closeCheckoutModal reference never throws
+        window.closeCheckoutModal = window.closeCart;
+
+        window.openSupportModal = function() {
+            supportModalBackdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                supportModalBackdrop.classList.remove('opacity-0');
+                supportModalPanel.classList.remove('scale-95');
+            });
+            lucide.createIcons();
+        };
+
+        window.closeSupportModal = function() {
+            supportModalBackdrop.classList.add('opacity-0');
+            supportModalPanel.classList.add('scale-95');
+            setTimeout(() => {
+                supportModalBackdrop.classList.add('hidden');
+            }, 300);
+        };
+
+        window.renderOrderHistory = function() {
+            if (!state.orders || state.orders.length === 0) {
+                ordersListContainer.innerHTML = `
+                    <div class="py-12 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                            <i data-lucide="package-open" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-slate-900">No orders yet</h4>
+                        <p class="text-xs text-slate-500 mt-1">Once you place an order, it will appear here.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            ordersListContainer.innerHTML = state.orders.map(order => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+                        <div>
+                            <p class="text-xs font-mono font-bold text-indigo-600">${order.id}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${order.date}</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Confirmed</span>
+                    </div>
+
+                    <div class="space-y-1.5 text-xs">
+                        ${order.items.map(item => `
+                            <div class="flex items-center justify-between gap-2 text-slate-700">
+                                <span class="truncate">${item.name} &times; ${item.qty}</span>
+                                <span class="font-medium text-slate-900 shrink-0">${formatINR(item.price * item.qty)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="text-slate-500">
+                            <p>Payment: <span class="font-medium text-slate-700">${order.paymentSummary}</span></p>
+                            <p class="text-[11px] truncate max-w-[210px]">To: ${order.address}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-slate-500">${order.isCOD ? 'Payable' : 'Paid'} (incl. GST)</p>
+                            <p class="text-sm font-bold text-slate-900">${formatINR(order.grandTotal)}</p>
+                        </div>
+                    </div>
+
+                    ${order.whatsappUrl ? `
+                        <a 
+                            href="${order.whatsappUrl}" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+                        >
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            <span>Resend WhatsApp Receipt</span>
+                        </a>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        };
+
+        window.openOrdersModal = function() {
+            renderOrderHistory();
+            ordersModalBackdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                ordersModalBackdrop.classList.remove('opacity-0');
+                ordersModalPanel.classList.remove('scale-95');
+            });
+            lucide.createIcons();
+        };
+
+        window.closeOrdersModal = function() {
+            ordersModalBackdrop.classList.add('opacity-0');
+            ordersModalPanel.classList.add('scale-95');
+            setTimeout(() => {
+                ordersModalBackdrop.classList.add('hidden');
+            }, 300);
+        };
+
+        window.closeUserDropdown = function() {
+            userDropdown.classList.add('hidden');
+        };
+
+        window.copyStoreAddress = function() {
+            const addr = 'AURA Experience Store, No. 42, 2nd Avenue, Anna Nagar East, Chennai, Tamil Nadu 600040, India';
+            const temp = document.createElement('textarea');
+            temp.value = addr;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Store address copied!');
+            } catch (err) {
+                showToast('Could not copy address');
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.showToast = function(message) {
+            toastMsgEl.textContent = message;
+            toastEl.classList.remove('translate-y-4', 'opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add('translate-y-4', 'opacity-0', 'pointer-events-none');
+            }, 2600);
+        };
+
+        // Event Listeners
+        openCartBtn?.addEventListener('click', openCart);
+        closeCartBtn?.addEventListener('click', closeCart);
+        cartBackdrop?.addEventListener('click', closeCart);
+        closeSupportBtn?.addEventListener('click', closeSupportModal);
+        supportModalBackdrop?.addEventListener('click', (e) => {
+            if (e.target === supportModalBackdrop) closeSupportModal();
+        });
+        closeOrdersBtn?.addEventListener('click', closeOrdersModal);
+        ordersModalBackdrop?.addEventListener('click', (e) => {
+            if (e.target === ordersModalBackdrop) closeOrdersModal();
+        });
+
+        userProfileBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            if (!document.getElementById('account-menu-container')?.contains(e.target)) {
+                closeUserDropdown();
+            }
+        });
+        logoutBtn?.addEventListener('click', () => {
+            state.user = null;
+            saveUserSession();
+            renderAuthUI();
+            showToast('Signed out successfully');
+        });
+
+        sortSelect?.addEventListener('change', (e) => {
+            state.sortBy = e.target.value;
+            renderProducts();
+        });
+        resetFiltersBtn?.addEventListener('click', resetCatalogFilters);
+
+        const handleSearch = (val) => {
+            state.searchQuery = val;
+            if (searchDesktop && searchDesktop.value !== val) searchDesktop.value = val;
+            if (searchMobile && searchMobile.value !== val) searchMobile.value = val;
+            if (clearSearchDesktop) clearSearchDesktop.classList.toggle('hidden', !val);
+            renderProducts();
+        };
+        searchDesktop?.addEventListener('input', (e) => handleSearch(e.target.value));
+        searchMobile?.addEventListener('input', (e) => handleSearch(e.target.value));
+        clearSearchDesktop?.addEventListener('click', () => handleSearch(''));
+
+        // -------------------- 8. CHECKOUT & PAYMENT FLOW --------------------
+        // Checkout flow: Step 2 (Payment Details) & Step 3 (Order Confirmation)
+        function getCartTotals() {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const tax = Math.round(subtotal * 0.18);
+            const grandTotal = subtotal + tax;
+            return { totalItems, subtotal, tax, grandTotal };
+        }
+
+        function renderPaymentView() {
+            const { totalItems, grandTotal } = getCartTotals();
+            const prefillName = state.user ? state.user.name : '';
+            const prefillPhone = (state.user && !state.user.identifier.includes('@')) ? state.user.identifier : '';
+            const method = state.paymentMethod || 'upi';
+
+            cartFooter.classList.add('hidden');
+
+            const isUPI = method === 'upi';
+            const isCard = method === 'card';
+            const isNetBanking = method === 'netbanking';
+            const isCOD = method === 'cod';
+
+            cartItemsContainer.innerHTML = `
+                <div class="space-y-4 pb-4">
+                    <!-- Back to Cart & Header -->
+                    <div class="flex items-center justify-between">
+                        <button 
+                            type="button" 
+                            onclick="renderCart()"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+                        >
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Back to Cart</span>
+                        </button>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Step 2 of 2</span>
+                    </div>
+
+                    <!-- Compact Order Summary Strip -->
+                    <div class="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-slate-400 font-medium">Order Total (incl. 18% GST)</p>
+                            <p class="text-xs text-slate-200 mt-0.5">${totalItems} ${totalItems === 1 ? 'item' : 'items'} in your bag</p>
+                        </div>
+                        <span class="text-lg font-bold tracking-tight">${formatINR(grandTotal)}</span>
+                    </div>
+
+                    <!-- Inline Validation Error -->
+                    <div id="payment-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="payment-error-text">Please complete all required fields.</span>
+                    </div>
+
+                    <!-- Delivery Details -->
+                    <div class="space-y-2.5 pt-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Delivery Details</h3>
+                        <div class="space-y-2">
+                            <input 
+                                type="text" 
+                                id="pay-full-name" 
+                                value="${prefillName.replace(/"/g, '&quot;')}"
+                                placeholder="Full Name"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                            >
+                            <input 
+                                type="tel" 
+                                id="pay-phone" 
+                                value="${prefillPhone.replace(/"/g, '&quot;')}"
+                                placeholder="Mobile Number (e.g. 98400 12345)"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                            >
+                            <textarea 
+                                id="pay-address" 
+                                rows="2" 
+                                placeholder="Delivery Address, City &amp; PIN Code"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 resize-none"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Selector -->
+                    <div class="space-y-2.5 pt-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Payment Method</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="selectPaymentMethod('upi')" class="p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${isUPI ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                                <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
+                                <span class="text-xs font-semibold">UPI</span>
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('card')" class="p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${isCard ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                                <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+                                <span class="text-xs font-semibold">Credit / Debit</span>
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('netbanking')" class="p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${isNetBanking ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                                <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+                                <span class="text-xs font-semibold">Net Banking</span>
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('cod')" class="p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${isCOD ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                                <i data-lucide="banknote" class="w-4 h-4 shrink-0"></i>
+                                <span class="text-xs font-semibold">Cash on Delivery</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Method Fields -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                        ${isUPI ? `
+                            <div class="space-y-2">
+                                <label for="pay-upi-id" class="block text-xs font-semibold text-slate-700">Enter UPI ID</label>
+                                <input 
+                                    type="text" 
+                                    id="pay-upi-id" 
+                                    placeholder="name@okhdfcbank"
+                                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                >
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    <button type="button" onclick="fillUPIApp('okaxis')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-slate-400 text-[11px] font-medium text-slate-700 transition-colors">GPay</button>
+                                    <button type="button" onclick="fillUPIApp('ybl')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-slate-400 text-[11px] font-medium text-slate-700 transition-colors">PhonePe</button>
+                                    <button type="button" onclick="fillUPIApp('paytm')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-slate-400 text-[11px] font-medium text-slate-700 transition-colors">Paytm</button>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${isCard ? `
+                            <div class="space-y-2.5">
+                                <div>
+                                    <label for="pay-card-number" class="block text-xs font-semibold text-slate-700 mb-1">Card Number</label>
+                                    <input 
+                                        type="text" 
+                                        id="pay-card-number" 
+                                        maxlength="19"
+                                        oninput="formatCardNumberInput(this)"
+                                        placeholder="1234 5678 9012 3456"
+                                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="pay-card-name" class="block text-xs font-semibold text-slate-700 mb-1">Name on Card</label>
+                                    <input 
+                                        type="text" 
+                                        id="pay-card-name" 
+                                        value="${prefillName.replace(/"/g, '&quot;')}"
+                                        placeholder="ARJUN SHARMA"
+                                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                    >
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="pay-card-expiry" class="block text-xs font-semibold text-slate-700 mb-1">Expiry (MM/YY)</label>
+                                        <input 
+                                            type="text" 
+                                            id="pay-card-expiry" 
+                                            maxlength="5"
+                                            oninput="formatExpiryInput(this)"
+                                            placeholder="08/28"
+                                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label for="pay-card-cvv" class="block text-xs font-semibold text-slate-700 mb-1">CVV</label>
+                                        <input 
+                                            type="password" 
+                                            id="pay-card-cvv" 
+                                            maxlength="4"
+                                            placeholder="123"
+                                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${isNetBanking ? `
+                            <div class="space-y-2">
+                                <label for="pay-bank" class="block text-xs font-semibold text-slate-700">Select Bank</label>
+                                <select 
+                                    id="pay-bank" 
+                                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                >
+                                    <option value="">Choose your bank</option>
+                                    <option value="HDFC Bank">HDFC Bank</option>
+                                    <option value="ICICI Bank">ICICI Bank</option>
+                                    <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                                    <option value="Axis Bank">Axis Bank</option>
+                                    <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                                </select>
+                            </div>
+                        ` : ''}
+
+                        ${isCOD ? `
+                            <div class="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="font-semibold text-slate-900">Pay at your doorstep (₹0 extra fee)</p>
+                                    <p class="mt-0.5">You can pay using cash or any UPI app when your AURA order is delivered.</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Pay / Place Order Button -->
+                    <button 
+                        type="button" 
+                        onclick="submitPaymentOrder()"
+                        class="w-full py-3.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2 transition-all"
+                    >
+                        <i data-lucide="${isCOD ? 'check-circle-2' : 'lock'}" class="w-4 h-4"></i>
+                        <span>${isCOD ? 'Place Order (COD)' : `Pay ${formatINR(grandTotal)}`}</span>
+                    </button>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        window.selectPaymentMethod = function(method) {
+            state.paymentMethod = method;
+            renderPaymentView();
+        };
+
+        window.fillUPIApp = function(handle) {
+            const upiInput = document.getElementById('pay-upi-id');
+            if (!upiInput) return;
+            const current = upiInput.value.trim();
+            const prefix = current.includes('@') ? current.split('@')[0] : (current || (state.user ? state.user.name.toLowerCase().replace(/\s+/g, '.') : 'user'));
+            upiInput.value = `${prefix}@${handle}`;
+        };
+
+        window.formatCardNumberInput = function(input) {
+            const digits = input.value.replace(/\D/g, '').slice(0, 16);
+            input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+        };
+
+        window.formatExpiryInput = function(input) {
+            const digits = input.value.replace(/\D/g, '').slice(0, 4);
+            input.value = digits.length >= 3 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        };
+
+        window.submitPaymentOrder = function() {
+            const errBox = document.getElementById('payment-error-box');
+            const errText = document.getElementById('payment-error-text');
+            const showPaymentError = (msg) => {
+                errText.textContent = msg;
+                errBox.classList.remove('hidden');
+            };
+
+            const fullName = (document.getElementById('pay-full-name')?.value || '').trim();
+            const phone = (document.getElementById('pay-phone')?.value || '').trim();
+            const address = (document.getElementById('pay-address')?.value || '').trim();
+
+            if (fullName.length < 2) return showPaymentError('Please enter your full name for delivery.');
+            if (phone.replace(/\D/g, '').length < 10) return showPaymentError('Please enter a valid 10-digit mobile number.');
+            if (address.length < 8) return showPaymentError('Please enter your full delivery address & PIN code.');
+
+            let paymentSummary = '';
+            if (state.paymentMethod === 'upi') {
+                const upiId = (document.getElementById('pay-upi-id')?.value || '').trim();
+                if (!upiId.includes('@') || upiId.length < 5) return showPaymentError('Please enter a valid UPI ID (e.g. name@okaxis).');
+                paymentSummary = `UPI - ${upiId}`;
+            } else if (state.paymentMethod === 'card') {
+                const cardNum = (document.getElementById('pay-card-number')?.value || '').replace(/\s+/g, '');
+                const cardName = (document.getElementById('pay-card-name')?.value || '').trim();
+                const expiry = (document.getElementById('pay-card-expiry')?.value || '').trim();
+                const cvv = (document.getElementById('pay-card-cvv')?.value || '').trim();
+                if (cardNum.length < 16) return showPaymentError('Please enter a valid 16-digit card number.');
+                if (cardName.length < 2) return showPaymentError('Please enter the name on the card.');
+                if (!/^\d{2}\/\d{2}$/.test(expiry)) return showPaymentError('Please enter expiry date in MM/YY format.');
+                if (cvv.length < 3) return showPaymentError('Please enter a valid 3 or 4 digit CVV.');
+                paymentSummary = `Card ending in ${cardNum.slice(-4)}`;
+            } else if (state.paymentMethod === 'netbanking') {
+                const bank = (document.getElementById('pay-bank')?.value || '').trim();
+                if (!bank) return showPaymentError('Please select a bank for Net Banking.');
+                paymentSummary = `Net Banking - ${bank}`;
+            } else {
+                paymentSummary = 'Cash on Delivery (Pay at doorstep)';
+            }
+
+            const { subtotal, tax, grandTotal } = getCartTotals();
+            const orderId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+            const buyerName = state.user ? state.user.name : fullName;
+
+            // Format Indian mobile number for WhatsApp (wa.me)
+            const digitsOnly = phone.replace(/\D/g, '');
+            const whatsappNumber = digitsOnly.length === 10 ? `91${digitsOnly}` : digitsOnly;
+
+            // Build formatted WhatsApp order confirmation message
+            const itemsSummary = state.cart
+                .map(item => `• ${item.name} x${item.qty} - ${formatINR(item.price * item.qty)}`)
+                .join('\n');
+
+            const waMessage = [
+                `✅ *AURA Order Confirmed!*`,
+                ``,
+                `Hi ${buyerName}, thank you for shopping with AURA.`,
+                `Order ID: *${orderId}*`,
+                ``,
+                `*Items:*`,
+                itemsSummary,
+                ``,
+                `Subtotal: ${formatINR(subtotal)}`,
+                `GST (18%): ${formatINR(tax)}`,
+                `*Total ${state.paymentMethod === 'cod' ? 'Payable' : 'Paid'}: ${formatINR(grandTotal)}*`,
+                `Payment: ${paymentSummary}`,
+                `Deliver To: ${address}`,
+                ``,
+                `Need help? Call +91 44 4813 7920`
+            ].join('\n');
+
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waMessage)}`;
+
+            // Save order to persistent Order History
+            const newOrder = {
+                id: orderId,
+                date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                buyerName,
+                address,
+                paymentSummary,
+                isCOD: state.paymentMethod === 'cod',
+                subtotal,
+                tax,
+                grandTotal,
+                items: state.cart.map(item => ({ id: item.id, name: item.name, price: item.price, qty: item.qty })),
+                whatsappUrl
+            };
+            state.orders.unshift(newOrder);
+            saveOrders();
+
+            cartFooter.classList.add('hidden');
+            cartItemsContainer.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center py-6 px-2">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Order Confirmed, ${buyerName}!</h3>
+                    <p class="text-xs font-mono text-indigo-600 font-semibold mt-1">Order ID: ${orderId}</p>
+                    <p class="text-[11px] text-emerald-700 mt-1.5 font-medium">WhatsApp confirmation prepared for +${whatsappNumber}</p>
+
+                    <div class="w-full mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5 text-xs">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Payment Method</span>
+                            <span class="font-semibold text-slate-900 text-right">${paymentSummary}</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Deliver To</span>
+                            <span class="font-medium text-slate-800 text-right max-w-[60%]">${address}</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 flex justify-between text-slate-600">
+                            <span>Subtotal</span>
+                            <span>${formatINR(subtotal)}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>GST (18%)</span>
+                            <span>${formatINR(tax)}</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-bold text-slate-900 pt-1">
+                            <span>Total ${state.paymentMethod === 'cod' ? 'Payable' : 'Paid'}</span>
+                            <span>${formatINR(grandTotal)}</span>
+                        </div>
+                    </div>
+
+                    <a 
+                        href="${whatsappUrl}" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="mt-5 w-full max-w-xs py-2.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                    >
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Send WhatsApp Confirmation</span>
+                    </a>
+
+                    <button 
+                        onclick="closeCart(); renderCart();" 
+                        class="mt-3 px-6 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                    >
+                        Back to Store
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+
+            state.cart = [];
+            saveCart();
+            cartBadge.textContent = '0';
+            drawerItemCount.textContent = '0 items';
+            renderProducts();
+            showToast(`Order ${orderId} confirmed! Opening WhatsApp...`);
+
+            // Attempt to open WhatsApp automatically with the pre-filled confirmation message
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        };
+
+        checkoutBtn.addEventListener('click', () => {
+            if (state.cart.length === 0) return;
+            renderPaymentView();
+        });
+
+        // -------------------- 9. INITIALIZE --------------------
+        function init() {
+            renderAuthUI();
+            renderCategories();
+            renderProducts();
+            renderCart();
+            lucide.createIcons();
+        }
+
+        init();
+    </script>
+</body>
+</html>

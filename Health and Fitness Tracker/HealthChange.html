@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseTrack — Health & Fitness Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Interactive Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        emerald: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669' },
+                        sky: { 50: '#f0f9ff', 500: '#0ea5e9', 600: '#0284c7' },
+                        indigo: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01);
+        }
+        .progress-bar-fill { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .module-view { animation: fadeSlideIn 0.25s ease-out; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================================================================
+         1. AUTHENTICATION SCREEN (LOGIN & SIGN UP)
+         ================================================================ -->
+    <div id="auth-screen" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-50 via-slate-50 to-sky-50">
+        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-5">
+            <!-- Left Branding Panel -->
+            <div class="lg:col-span-2 bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-600 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-sky-300/20 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white border border-white/20">
+                            <i class="fa-solid fa-heart-pulse text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold tracking-tight leading-none">PulseTrack</h1>
+                            <p class="text-xs text-emerald-100 mt-1">Modular Health & Fitness Suite</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-bold leading-snug mb-4">Your complete wellness journey, organized.</h2>
+                    <p class="text-sm text-emerald-50/90 leading-relaxed mb-8">
+                        Track workouts, log daily nutrition, get smart food recommendations, plan 90-minute sleep cycles, and manage personalized goals.
+                    </p>
+
+                    <div class="space-y-3.5 text-sm text-emerald-50">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-chart-line text-xs"></i></span>
+                            <span>Interactive weekly activity & sleep trends</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i></span>
+                            <span>Goal-aware smart food recommendations</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-moon text-xs"></i></span>
+                            <span>Sleep schedule & cycle planner</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-emerald-100">
+                    <span>Ready for Flask Blueprints</span>
+                    <span class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> v3.0 Modular
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="lg:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
+                <div class="flex bg-slate-100 p-1 rounded-2xl mb-6 max-w-xs w-full mx-auto sm:mx-0">
+                    <button type="button" id="tab-login" onclick="AuthModule.switchTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition-all">Log In</button>
+                    <button type="button" id="tab-signup" onclick="AuthModule.switchTab('signup')" class="flex-1 py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-900 transition-all">Sign Up</button>
+                </div>
+
+                <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="auth-error-text"></span>
+                </div>
+
+                <!-- Log In Form -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Welcome back</h3>
+                        <p class="text-sm text-slate-500 mt-0.5">Sign in to access your PulseTrack modules.</p>
+                    </div>
+                    <div>
+                        <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Email or Username</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="login-email" required placeholder="demo@pulsetrack.app" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="button" onclick="AuthModule.togglePassword('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+                            <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>Remember me</span>
+                        </label>
+                        <button type="button" onclick="AuthModule.fillDemo()" class="font-semibold text-emerald-600 hover:text-emerald-700">Fill demo credentials</button>
+                    </div>
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Log In to Dashboard
+                    </button>
+                    <div class="relative py-1">
+                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                        <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400">Or preview instantly</span></div>
+                    </div>
+                    <button type="button" onclick="AuthModule.loginAsDemo()" class="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-bolt text-emerald-500"></i> Continue as Demo Guest
+                    </button>
+                </form>
+
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="hidden space-y-3.5">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Create your account</h3>
+                        <p class="text-sm text-slate-500 mt-0.5">Set up your profile and daily targets.</p>
+                    </div>
+                    <div>
+                        <label for="signup-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
+                        <input type="text" id="signup-name" required placeholder="Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="signup-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Email Address</label>
+                        <input type="email" id="signup-email" required placeholder="alex@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="signup-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Password</label>
+                            <div class="relative">
+                                <input type="password" id="signup-password" required minlength="6" placeholder="Min. 6 chars" class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button type="button" onclick="AuthModule.togglePassword('signup-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                    <i class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="signup-confirm" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Confirm</label>
+                            <input type="password" id="signup-confirm" required minlength="6" placeholder="Repeat password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label for="signup-goal-steps" class="block text-xs font-semibold text-slate-600 mb-1">Steps Goal</label>
+                            <input type="number" id="signup-goal-steps" min="1000" step="500" placeholder="10000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label for="signup-goal-calories" class="block text-xs font-semibold text-slate-600 mb-1">Calorie Intake Goal</label>
+                            <input type="number" id="signup-goal-calories" min="1200" step="50" placeholder="2000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 mt-2">
+                        <i class="fa-solid fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         2. AUTHENTICATED APP SHELL (SIDEBAR + MAIN CONTENT + MOBILE NAV)
+         ================================================================ -->
+    <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+
+        <!-- Desktop Sidebar Navigation -->
+        <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-30">
+            <!-- Brand -->
+            <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-100">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-heart-pulse text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">PulseTrack</h1>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Health & Fitness</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Main Modules">
+                <p class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Modules</p>
+                <button onclick="AppRouter.navigate('overview')" data-nav="overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-table-cells-large w-5 text-center"></i>
+                    <span>Overview</span>
+                </button>
+                <button onclick="AppRouter.navigate('workouts')" data-nav="workouts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-dumbbell w-5 text-center"></i>
+                    <span>Workouts</span>
+                </button>
+                <button onclick="AppRouter.navigate('nutrition')" data-nav="nutrition" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-utensils w-5 text-center"></i>
+                    <span>Nutrition & Food</span>
+                </button>
+                <button onclick="AppRouter.navigate('sleep')" data-nav="sleep" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-moon w-5 text-center"></i>
+                    <span>Sleep Schedule</span>
+                </button>
+                <button onclick="AppRouter.navigate('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-sliders w-5 text-center"></i>
+                    <span>Goals & Settings</span>
+                </button>
+            </nav>
+
+            <!-- User Footer -->
+            <div class="p-4 border-t border-slate-100 space-y-3">
+                <div class="flex items-center gap-3 px-2">
+                    <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-sky-500 text-white text-xs font-bold flex items-center justify-center shadow-sm flex-shrink-0">U</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-user-name" class="text-sm font-semibold text-slate-900 truncate">User</p>
+                        <p id="sidebar-user-email" class="text-xs text-slate-500 truncate">user@example.com</p>
+                    </div>
+                </div>
+                <button onclick="AuthModule.logout()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Wrapper -->
+        <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0">
+            <!-- Top Header -->
+            <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-heart-pulse text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 id="page-title" class="text-lg font-bold text-slate-900 leading-none">Overview Dashboard</h2>
+                        <p id="current-date" class="text-xs text-slate-500 mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="SettingsModule.resetDemo()" title="Reset account data" class="text-xs font-medium text-slate-600 hover:text-emerald-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 border border-slate-200 transition-colors">
+                        <i class="fa-solid fa-rotate-right sm:mr-1"></i><span class="hidden sm:inline">Reset Demo</span>
+                    </button>
+                    <button onclick="AuthModule.logout()" class="md:hidden text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Active Module Container -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+                <!-- ====================================================
+                     MODULE 1: OVERVIEW DASHBOARD
+                     ==================================================== -->
+                <section id="view-overview" class="module-view space-y-6">
+                    <!-- KPI Summary Cards (5 cards) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                        <!-- Calories Burned -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Burned</span>
+                                <div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center"><i class="fa-solid fa-fire"></i></div>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="ov-calories-burned" class="text-2xl font-bold text-slate-900">0</span>
+                                <span class="text-xs text-slate-400">/ <span id="ov-goal-burned">600</span> kcal</span>
+                            </div>
+                        </div>
+
+                        <!-- Active Minutes -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Min</span>
+                                <div class="w-8 h-8 rounded-lg bg-violet-50 text-violet-500 flex items-center justify-center"><i class="fa-solid fa-stopwatch"></i></div>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="ov-active-minutes" class="text-2xl font-bold text-slate-900">0</span>
+                                <span class="text-xs text-slate-400">/ <span id="ov-goal-minutes">60</span> min</span>
+                            </div>
+                        </div>
+
+                        <!-- Steps -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Steps</span>
+                                <button onclick="DashboardModule.addSteps(500)" class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-md transition-colors">+500</button>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="ov-steps" class="text-2xl font-bold text-slate-900">0</span>
+                                <span id="ov-goal-steps" class="text-xs text-slate-400">/ 10k</span>
+                            </div>
+                        </div>
+
+                        <!-- Water -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Water</span>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="DashboardModule.updateWater(-1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-minus"></i></button>
+                                    <button onclick="DashboardModule.updateWater(1)" class="w-6 h-6 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span id="ov-water" class="text-2xl font-bold text-slate-900">0</span>
+                                <span class="text-xs text-slate-400">/ <span id="ov-goal-water">8</span> glasses</span>
+                            </div>
+                        </div>
+
+                        <!-- Sleep Score / Duration -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sleep</span>
+                                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center"><i class="fa-solid fa-moon"></i></div>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="ov-sleep-hours" class="text-2xl font-bold text-slate-900">0h</span>
+                                <span id="ov-sleep-quality" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Activity & Sleep Chart + Goal Progress -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Weekly Activity & Sleep Trend</h3>
+                                    <p class="text-xs text-slate-500">Toggle metrics to inspect your 7-day consistency</p>
+                                </div>
+                                <div class="flex bg-slate-100 p-1 rounded-xl">
+                                    <button onclick="DashboardModule.switchChart('calories')" id="ov-chart-btn-calories" class="px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm">Calories</button>
+                                    <button onclick="DashboardModule.switchChart('minutes')" id="ov-chart-btn-minutes" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-500">Minutes</button>
+                                    <button onclick="DashboardModule.switchChart('sleep')" id="ov-chart-btn-sleep" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-500">Sleep (h)</button>
+                                </div>
+                            </div>
+                            <div class="relative h-64 w-full">
+                                <canvas id="overviewChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 mb-1">Daily Goal Progress</h3>
+                                <p class="text-xs text-slate-500 mb-5">Live completion across all targets</p>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700"><i class="fa-solid fa-shoe-prints text-emerald-500 mr-1.5"></i>Steps</span><span id="ov-prog-text-steps" class="font-bold">0%</span></div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ov-prog-bar-steps" class="h-full bg-emerald-500 rounded-full progress-bar-fill" style="width:0%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700"><i class="fa-solid fa-fire text-orange-500 mr-1.5"></i>Calories Burned</span><span id="ov-prog-text-calories" class="font-bold">0%</span></div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ov-prog-bar-calories" class="h-full bg-orange-500 rounded-full progress-bar-fill" style="width:0%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700"><i class="fa-solid fa-droplet text-sky-500 mr-1.5"></i>Water Intake</span><span id="ov-prog-text-water" class="font-bold">0%</span></div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ov-prog-bar-water" class="h-full bg-sky-500 rounded-full progress-bar-fill" style="width:0%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700"><i class="fa-solid fa-utensils text-teal-500 mr-1.5"></i>Calorie Intake</span><span id="ov-prog-text-intake" class="font-bold">0%</span></div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ov-prog-bar-intake" class="h-full bg-teal-500 rounded-full progress-bar-fill" style="width:0%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700"><i class="fa-solid fa-moon text-indigo-500 mr-1.5"></i>Sleep Target</span><span id="ov-prog-text-sleep" class="font-bold">0%</span></div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ov-prog-bar-sleep" class="h-full bg-indigo-500 rounded-full progress-bar-fill" style="width:0%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="AppRouter.navigate('settings')" class="mt-5 w-full py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors">
+                                Adjust Daily Goals &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Smart Food Recommendations Preview -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-500"></i> Smart Food Picks for Today
+                                </h3>
+                                <p id="ov-rec-summary" class="text-xs text-slate-500 mt-0.5">Personalized based on your remaining calorie and protein gaps.</p>
+                            </div>
+                            <button onclick="AppRouter.navigate('nutrition')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">
+                                View All Recommendations &rarr;
+                            </button>
+                        </div>
+                        <div id="ov-recommendations-preview" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- ====================================================
+                     MODULE 2: WORKOUTS MODULE
+                     ==================================================== -->
+                <section id="view-workouts" class="module-view hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Workout Logger Form -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm h-fit">
+                            <h3 class="text-base font-bold text-slate-900 mb-1">Log New Workout</h3>
+                            <p class="text-xs text-slate-500 mb-5">Record duration, intensity, and calories burned</p>
+                            <form id="workout-form" class="space-y-4">
+                                <div>
+                                    <label for="w-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Activity Name</label>
+                                    <input type="text" id="w-name" required placeholder="e.g., Morning 5K Run" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="w-type" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Type</label>
+                                        <select id="w-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <option value="Cardio">Cardio</option>
+                                            <option value="Strength">Strength</option>
+                                            <option value="Flexibility">Flexibility</option>
+                                            <option value="Sports">Sports</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="w-intensity" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Intensity</label>
+                                        <select id="w-intensity" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <option value="Low">Low</option>
+                                            <option value="Moderate" selected>Moderate</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="w-duration" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Duration (min)</label>
+                                        <input type="number" id="w-duration" min="1" required placeholder="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label for="w-calories" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Calories</label>
+                                        <input type="number" id="w-calories" min="1" required placeholder="280" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="w-date" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Date</label>
+                                    <input type="date" id="w-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-plus"></i> Add Workout
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Filterable Workout History -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Workout History</h3>
+                                    <p class="text-xs text-slate-500">Filter your logged training sessions</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <select id="w-filter-type" onchange="WorkoutModule.render()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="All">All Types</option>
+                                        <option value="Cardio">Cardio</option>
+                                        <option value="Strength">Strength</option>
+                                        <option value="Flexibility">Flexibility</option>
+                                        <option value="Sports">Sports</option>
+                                    </select>
+                                    <span id="w-count-badge" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600">0</span>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="pb-3 pr-3">Activity</th>
+                                            <th class="pb-3 px-3">Type</th>
+                                            <th class="pb-3 px-3">Intensity</th>
+                                            <th class="pb-3 px-3">Duration</th>
+                                            <th class="pb-3 px-3">Calories</th>
+                                            <th class="pb-3 px-3">Date</th>
+                                            <th class="pb-3 pl-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="workout-list" class="divide-y divide-slate-100 text-sm"></tbody>
+                                </table>
+                                <div id="workout-empty" class="hidden py-10 text-center text-slate-400">
+                                    <i class="fa-solid fa-dumbbell text-3xl mb-2 opacity-50"></i>
+                                    <p class="text-sm">No workouts match this filter.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====================================================
+                     MODULE 3: NUTRITION & SMART FOOD RECOMMENDATIONS
+                     ==================================================== -->
+                <section id="view-nutrition" class="module-view hidden space-y-6">
+                    <!-- Top Row: Meal Logger + Macro Breakdown -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-1">Log Meal</h3>
+                            <p class="text-xs text-slate-500 mb-5">Track daily calorie & macro intake</p>
+                            <form id="meal-form" class="space-y-3.5">
+                                <div>
+                                    <label for="m-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Meal Name</label>
+                                    <input type="text" id="m-name" required placeholder="e.g., Grilled Paneer Bowl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="m-type" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Meal Type</label>
+                                        <select id="m-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                            <option value="Breakfast">Breakfast</option>
+                                            <option value="Lunch">Lunch</option>
+                                            <option value="Dinner">Dinner</option>
+                                            <option value="Snack">Snack</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="m-calories" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Calories</label>
+                                        <input type="number" id="m-calories" min="1" required placeholder="450" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label for="m-protein" class="block text-xs font-semibold text-slate-700 mb-1">Protein (g)</label>
+                                        <input type="number" id="m-protein" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                    </div>
+                                    <div>
+                                        <label for="m-carbs" class="block text-xs font-semibold text-slate-700 mb-1">Carbs (g)</label>
+                                        <input type="number" id="m-carbs" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                    </div>
+                                    <div>
+                                        <label for="m-fat" class="block text-xs font-semibold text-slate-700 mb-1">Fat (g)</label>
+                                        <input type="number" id="m-fat" min="0" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-utensils"></i> Add Meal
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Today's Nutrition & Macro Breakdown</h3>
+                                    <p class="text-xs text-slate-500">Remaining calories: <span id="n-remaining-cal" class="font-bold text-emerald-600">0</span> kcal</p>
+                                </div>
+                                <span class="text-sm font-bold text-slate-900"><span id="n-total-cal">0</span> <span class="text-slate-400 font-normal">/ <span id="n-goal-cal">2,000</span> kcal</span></span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3 mb-4">
+                                <div class="bg-emerald-50/70 rounded-xl p-3 text-center border border-emerald-100">
+                                    <span class="block text-xs text-emerald-700 font-medium">Protein</span>
+                                    <span id="n-total-protein" class="text-lg font-bold text-emerald-700">0g</span>
+                                    <span class="block text-[11px] text-emerald-600">Goal: <span id="n-goal-protein">120</span>g</span>
+                                </div>
+                                <div class="bg-sky-50/70 rounded-xl p-3 text-center border border-sky-100">
+                                    <span class="block text-xs text-sky-700 font-medium">Carbs</span>
+                                    <span id="n-total-carbs" class="text-lg font-bold text-sky-700">0g</span>
+                                    <span class="block text-[11px] text-sky-600">Goal: 225g</span>
+                                </div>
+                                <div class="bg-amber-50/70 rounded-xl p-3 text-center border border-amber-100">
+                                    <span class="block text-xs text-amber-700 font-medium">Fat</span>
+                                    <span id="n-total-fat" class="text-lg font-bold text-amber-700">0g</span>
+                                    <span class="block text-[11px] text-amber-600">Goal: 65g</span>
+                                </div>
+                            </div>
+
+                            <div class="relative h-44 w-full mb-4">
+                                <canvas id="macroChart"></canvas>
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-3">
+                                <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Meal History</h4>
+                                <div id="meal-list" class="overflow-y-auto max-h-52 divide-y divide-slate-100 pr-1"></div>
+                                <div id="meal-empty" class="hidden py-6 text-center text-slate-400 text-sm">No meals logged today.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Smart Food Recommendations Engine -->
+                    <div class="bg-gradient-to-br from-emerald-50/80 via-white to-sky-50/80 rounded-2xl p-6 border border-emerald-100 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                                    Smart Food Recommendations
+                                </h3>
+                                <p id="rec-gap-banner" class="text-sm text-slate-600 mt-1">Analyzing your remaining daily targets...</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" id="rec-filters">
+                                <button onclick="RecommendationsModule.setCategory('All')" data-rec-cat="All" class="rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500 text-white">All</button>
+                                <button onclick="RecommendationsModule.setCategory('High-Protein Recovery')" data-rec-cat="High-Protein Recovery" class="rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-600 border border-slate-200">High-Protein</button>
+                                <button onclick="RecommendationsModule.setCategory('Light Low-Calorie Dinner')" data-rec-cat="Light Low-Calorie Dinner" class="rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-600 border border-slate-200">Light Dinner</button>
+                                <button onclick="RecommendationsModule.setCategory('Balanced Energy Snack')" data-rec-cat="Balanced Energy Snack" class="rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-600 border border-slate-200">Energy Snack</button>
+                                <button onclick="RecommendationsModule.setCategory('Surplus Muscle-Build Meal')" data-rec-cat="Surplus Muscle-Build Meal" class="rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-600 border border-slate-200">Muscle-Build</button>
+                            </div>
+                        </div>
+                        <div id="recommendations-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- ====================================================
+                     MODULE 4: SLEEP SCHEDULE MODULE (INDIGO ACCENTS)
+                     ==================================================== -->
+                <section id="view-sleep" class="module-view hidden space-y-6">
+                    <!-- Top Row: Interactive 90-min Cycle Planner + Sleep Logger -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Bedtime & Wake-up Planner -->
+                        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-6 text-white shadow-sm">
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-moon text-indigo-100"></i></span>
+                                <div>
+                                    <h3 class="text-base font-bold leading-none">Sleep Cycle Planner</h3>
+                                    <p class="text-xs text-indigo-100 mt-1">Plan around optimal 90-minute sleep cycles</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mt-5">
+                                <div>
+                                    <label for="sp-bedtime" class="block text-xs font-semibold text-indigo-100 mb-1">Target Bedtime</label>
+                                    <input type="time" id="sp-bedtime" value="22:30" oninput="SleepModule.updatePlanner()" class="w-full px-3 py-2.5 rounded-xl bg-white/15 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50">
+                                </div>
+                                <div>
+                                    <label for="sp-waketime" class="block text-xs font-semibold text-indigo-100 mb-1">Target Wake-Up</label>
+                                    <input type="time" id="sp-waketime" value="06:00" oninput="SleepModule.updatePlanner()" class="w-full px-3 py-2.5 rounded-xl bg-white/15 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 p-3.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs text-indigo-100 block">Planned Duration</span>
+                                    <span id="sp-duration" class="text-2xl font-bold">7h 30m</span>
+                                </div>
+                                <span id="sp-cycle-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">5 Full Cycles</span>
+                            </div>
+
+                            <div class="mt-4">
+                                <p class="text-xs font-semibold text-indigo-100 mb-2">Recommended Wake-Up Times (from Bedtime):</p>
+                                <div id="sp-recommendations" class="grid grid-cols-3 gap-2 text-center"></div>
+                            </div>
+                        </div>
+
+                        <!-- Log Last Night's Sleep -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-1">Log Sleep Session</h3>
+                            <p class="text-xs text-slate-500 mb-4">Record last night's actual rest & quality</p>
+                            <form id="sleep-form" class="space-y-3.5">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="sl-date" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Date</label>
+                                        <input type="date" id="sl-date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label for="sl-quality" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Quality (1–5 Stars)</label>
+                                        <select id="sl-quality" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                            <option value="5">★★★★★ (5) Restful</option>
+                                            <option value="4" selected>★★★★☆ (4) Good</option>
+                                            <option value="3">★★★☆☆ (3) Fair</option>
+                                            <option value="2">★★☆☆☆ (2) Light</option>
+                                            <option value="1">★☆☆☆☆ (1) Poor</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="sl-bedtime" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Bedtime</label>
+                                        <input type="time" id="sl-bedtime" required value="22:45" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label for="sl-waketime" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Wake Time</label>
+                                        <input type="time" id="sl-waketime" required value="06:15" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="sl-notes" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Notes (optional)</label>
+                                    <input type="text" id="sl-notes" placeholder="e.g., No screens 30 min before bed" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-bed"></i> Save Sleep Log
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Sleep Chart + Hygiene Tips & Logs -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Weekly Sleep Consistency</h3>
+                                    <p class="text-xs text-slate-500">Hours slept over the last 7 nights vs. target</p>
+                                </div>
+                                <span id="sl-avg-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">Avg: 0.0h</span>
+                            </div>
+                            <div class="relative h-56 w-full mb-5">
+                                <canvas id="sleepChart"></canvas>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3">
+                                <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Recent Sleep Logs</h4>
+                                <div id="sleep-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-sparkles text-indigo-500"></i> Sleep Hygiene Tips
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4">Tailored to your recent sleep duration</p>
+                            <div id="sleep-tips-list" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====================================================
+                     MODULE 5: GOALS & SETTINGS MODULE
+                     ==================================================== -->
+                <section id="view-settings" class="module-view hidden">
+                    <div class="max-w-2xl bg-white rounded-2xl p-6 sm:p-8 border border-slate-100 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-1">Personal Goals & Targets</h3>
+                        <p class="text-sm text-slate-500 mb-6">Changes automatically update your dashboard progress bars and smart food recommendations.</p>
+
+                        <form id="settings-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="set-cal-intake" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Daily Calorie Intake (kcal)</label>
+                                    <input type="number" id="set-cal-intake" min="1000" step="50" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-protein" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Daily Protein Goal (g)</label>
+                                    <input type="number" id="set-protein" min="30" step="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-cal-burn" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Calories Burn Goal (kcal)</label>
+                                    <input type="number" id="set-cal-burn" min="100" step="50" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-active-min" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Active Minutes Goal</label>
+                                    <input type="number" id="set-active-min" min="15" step="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-steps" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Daily Steps Goal</label>
+                                    <input type="number" id="set-steps" min="1000" step="500" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-water" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Water Goal (glasses)</label>
+                                    <input type="number" id="set-water" min="2" max="20" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="set-sleep-hours" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Sleep (hours)</label>
+                                    <input type="number" id="set-sleep-hours" min="4" max="12" step="0.5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="set-bedtime" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Preferred Bedtime</label>
+                                    <input type="time" id="set-bedtime" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex flex-wrap gap-3">
+                                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-semibold rounded-xl shadow-sm transition-all">
+                                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Goals
+                                </button>
+                                <button type="button" onclick="SettingsModule.resetDemo()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all text-sm">
+                                    Restore Demo Data
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around px-1 py-2">
+            <button onclick="AppRouter.navigate('overview')" data-nav="overview" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold">
+                <i class="fa-solid fa-table-cells-large text-base"></i><span>Home</span>
+            </button>
+            <button onclick="AppRouter.navigate('workouts')" data-nav="workouts" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold">
+                <i class="fa-solid fa-dumbbell text-base"></i><span>Workouts</span>
+            </button>
+            <button onclick="AppRouter.navigate('nutrition')" data-nav="nutrition" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold">
+                <i class="fa-solid fa-utensils text-base"></i><span>Food</span>
+            </button>
+            <button onclick="AppRouter.navigate('sleep')" data-nav="sleep" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold">
+                <i class="fa-solid fa-moon text-base"></i><span>Sleep</span>
+            </button>
+            <button onclick="AppRouter.navigate('settings')" data-nav="settings" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold">
+                <i class="fa-solid fa-sliders text-base"></i><span>Goals</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ================================================================
+         MODULAR JAVASCRIPT ARCHITECTURE
+         Ready to split into separate .js files & wire to Flask Blueprints:
+           /api/auth  |  /api/workouts  |  /api/nutrition
+           /api/recommendations  |  /api/sleep  |  /api/goals
+         ================================================================ -->
+    <script>
+        /* ---------------- Shared Utilities ---------------- */
+        const getTodayISO = () => new Date().toISOString().split('T')[0];
+        const getOffsetISO = (daysAgo) => {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return d.toISOString().split('T')[0];
+        };
+        const calcSleepHours = (bedtime, waketime) => {
+            if (!bedtime || !waketime) return 0;
+            const [bh, bm] = bedtime.split(':').map(Number);
+            const [wh, wm] = waketime.split(':').map(Number);
+            let mins = (wh * 60 + wm) - (bh * 60 + bm);
+            if (mins <= 0) mins += 1440;
+            return +(mins / 60).toFixed(2);
+        };
+        const formatHoursMins = (hours) => {
+            const h = Math.floor(hours);
+            const m = Math.round((hours - h) * 60);
+            return `${h}h ${m}m`;
+        };
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-900' : 'bg-rose-600';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-white';
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /* ---------------- Default Goals & Demo Seed ---------------- */
+        const DEFAULT_GOALS = {
+            calorieIntake: 2000,
+            protein: 120,
+            caloriesBurned: 600,
+            activeMinutes: 60,
+            steps: 10000,
+            waterGlasses: 8,
+            sleepHours: 7.5,
+            targetBedtime: '22:30'
+        };
+
+        const DEMO_USER = {
+            id: 'user_demo',
+            name: 'Alex Morgan',
+            email: 'demo@pulsetrack.app',
+            password: 'password123',
+            goals: { ...DEFAULT_GOALS }
+        };
+
+        const getSeedState = () => ({
+            steps: 6850,
+            waterGlasses: 5,
+            workouts: [
+                { id: 'w1', name: 'Morning 5K Run', type: 'Cardio', intensity: 'High', duration: 28, calories: 320, date: getOffsetISO(0) },
+                { id: 'w2', name: 'Evening Yoga Flow', type: 'Flexibility', intensity: 'Low', duration: 20, calories: 85, date: getOffsetISO(0) },
+                { id: 'w3', name: 'Upper Body Strength', type: 'Strength', intensity: 'High', duration: 45, calories: 290, date: getOffsetISO(1) },
+                { id: 'w4', name: 'Cycling Sprint', type: 'Cardio', intensity: 'High', duration: 35, calories: 410, date: getOffsetISO(2) },
+                { id: 'w5', name: 'Badminton Match', type: 'Sports', intensity: 'Moderate', duration: 60, calories: 450, date: getOffsetISO(3) },
+                { id: 'w6', name: 'Core & HIIT', type: 'Strength', intensity: 'High', duration: 25, calories: 260, date: getOffsetISO(4) },
+                { id: 'w7', name: 'Brisk Walk', type: 'Cardio', intensity: 'Low', duration: 40, calories: 180, date: getOffsetISO(5) }
+            ],
+            meals: [
+                { id: 'm1', name: 'Oatmeal with Berries & Almonds', type: 'Breakfast', calories: 380, protein: 12, carbs: 58, fat: 11 },
+                { id: 'm2', name: 'Grilled Chicken Quinoa Bowl', type: 'Lunch', calories: 580, protein: 46, carbs: 52, fat: 16 },
+                { id: 'm3', name: 'Greek Yogurt & Honey', type: 'Snack', calories: 190, protein: 17, carbs: 22, fat: 4 }
+            ],
+            sleepLogs: [
+                { id: 's1', date: getOffsetISO(0), bedtime: '22:40', waketime: '06:10', hours: 7.5, quality: 5, notes: 'Woke up refreshed' },
+                { id: 's2', date: getOffsetISO(1), bedtime: '23:15', waketime: '06:15', hours: 7.0, quality: 4, notes: 'Good rest' },
+                { id: 's3', date: getOffsetISO(2), bedtime: '23:45', waketime: '06:00', hours: 6.25, quality: 3, notes: 'Late screen time' },
+                { id: 's4', date: getOffsetISO(3), bedtime: '22:30', waketime: '06:30', hours: 8.0, quality: 5, notes: 'Deep sleep' },
+                { id: 's5', date: getOffsetISO(4), bedtime: '23:00', waketime: '06:15', hours: 7.25, quality: 4, notes: 'Steady night' },
+                { id: 's6', date: getOffsetISO(5), bedtime: '00:15', waketime: '06:15', hours: 6.0, quality: 2, notes: 'Stayed up late' },
+                { id: 's7', date: getOffsetISO(6), bedtime: '22:30', waketime: '06:00', hours: 7.5, quality: 4, notes: 'Consistent schedule' }
+            ]
+        });
+
+        const getEmptyState = () => ({ steps: 0, waterGlasses: 0, workouts: [], meals: [], sleepLogs: [] });
+
+        /* ---------------- 1. FitnessAPI (Flask-ready Storage Layer) ---------------- */
+        const FitnessAPI = {
+            USERS_KEY: 'pulsetrack_users_v3',
+            SESSION_KEY: 'pulsetrack_session_v3',
+            DATA_PREFIX: 'pulsetrack_data_v3_',
+
+            _getUsers() {
+                const raw = localStorage.getItem(this.USERS_KEY);
+                let users = raw ? JSON.parse(raw) : [];
+                if (!users.some(u => u.email.toLowerCase() === DEMO_USER.email)) {
+                    users.unshift(DEMO_USER);
+                    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+                }
+                return users;
+            },
+            _saveUsers(users) { localStorage.setItem(this.USERS_KEY, JSON.stringify(users)); },
+            _dataKey(userId) { return `${this.DATA_PREFIX}${userId}`; },
+
+            // Flask Blueprint: /api/auth/me
+            getCurrentUser() {
+                const raw = localStorage.getItem(this.SESSION_KEY) || sessionStorage.getItem(this.SESSION_KEY);
+                if (!raw) return null;
+                const { userId } = JSON.parse(raw);
+                return this._getUsers().find(u => u.id === userId) || null;
+            },
+            // Flask Blueprint: POST /api/auth/login
+            login(identifier, password, remember = true) {
+                const needle = identifier.trim().toLowerCase();
+                const user = this._getUsers().find(u =>
+                    (u.email.toLowerCase() === needle || u.name.toLowerCase() === needle) && u.password === password
+                );
+                if (!user) throw new Error('Invalid email/username or password.');
+                const payload = JSON.stringify({ userId: user.id });
+                if (remember) { localStorage.setItem(this.SESSION_KEY, payload); sessionStorage.removeItem(this.SESSION_KEY); }
+                else { sessionStorage.setItem(this.SESSION_KEY, payload); localStorage.removeItem(this.SESSION_KEY); }
+                return user;
+            },
+            // Flask Blueprint: POST /api/auth/register
+            register({ name, email, password, goals }) {
+                const users = this._getUsers();
+                const cleanEmail = email.trim().toLowerCase();
+                if (users.some(u => u.email.toLowerCase() === cleanEmail)) throw new Error('An account with this email already exists.');
+                const user = { id: 'u_' + Date.now(), name: name.trim(), email: cleanEmail, password, goals: { ...DEFAULT_GOALS, ...goals } };
+                users.push(user);
+                this._saveUsers(users);
+                localStorage.setItem(this._dataKey(user.id), JSON.stringify(getEmptyState()));
+                localStorage.setItem(this.SESSION_KEY, JSON.stringify({ userId: user.id }));
+                return user;
+            },
+            // Flask Blueprint: POST /api/auth/logout
+            logout() { localStorage.removeItem(this.SESSION_KEY); sessionStorage.removeItem(this.SESSION_KEY); },
+
+            // Per-user data accessors
+            getState() {
+                const user = this.getCurrentUser();
+                if (!user) return getEmptyState();
+                const saved = localStorage.getItem(this._dataKey(user.id));
+                if (!saved) {
+                    const init = user.id === DEMO_USER.id ? getSeedState() : getEmptyState();
+                    localStorage.setItem(this._dataKey(user.id), JSON.stringify(init));
+                    return init;
+                }
+                return JSON.parse(saved);
+            },
+            saveState(state) {
+                const user = this.getCurrentUser();
+                if (user) localStorage.setItem(this._dataKey(user.id), JSON.stringify(state));
+            },
+            // Flask Blueprint: PUT /api/goals
+            updateGoals(newGoals) {
+                const user = this.getCurrentUser();
+                if (!user) return null;
+                const users = this._getUsers();
+                const idx = users.findIndex(u => u.id === user.id);
+                if (idx !== -1) {
+                    users[idx].goals = { ...DEFAULT_GOALS, ...newGoals };
+                    this._saveUsers(users);
+                    return users[idx];
+                }
+                return user;
+            },
+            resetData() {
+                const user = this.getCurrentUser();
+                const fresh = user && user.id === DEMO_USER.id ? getSeedState() : getEmptyState();
+                if (user) localStorage.setItem(this._dataKey(user.id), JSON.stringify(fresh));
+                return fresh;
+            }
+        };
+
+        // Shared App State
+        let currentUser = null;
+        let appState = null;
+
+        /* ---------------- 2. AuthModule ---------------- */
+        const AuthModule = {
+            switchTab(tab) {
+                this.hideError();
+                const isLogin = tab === 'login';
+                document.getElementById('tab-login').className = isLogin
+                    ? 'flex-1 py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition-all'
+                    : 'flex-1 py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-900 transition-all';
+                document.getElementById('tab-signup').className = !isLogin
+                    ? 'flex-1 py-2 text-sm font-semibold rounded-xl bg-white text-slate-900 shadow-sm transition-all'
+                    : 'flex-1 py-2 text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-900 transition-all';
+                document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+                document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+            },
+            togglePassword(id, btn) {
+                const el = document.getElementById(id);
+                const icon = btn.querySelector('i');
+                el.type = el.type === 'password' ? 'text' : 'password';
+                icon.className = el.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+            },
+            showError(msg) {
+                document.getElementById('auth-error-text').textContent = msg;
+                document.getElementById('auth-error').classList.remove('hidden');
+            },
+            hideError() { document.getElementById('auth-error').classList.add('hidden'); },
+            fillDemo() {
+                this.switchTab('login');
+                document.getElementById('login-email').value = DEMO_USER.email;
+                document.getElementById('login-password').value = DEMO_USER.password;
+            },
+            loginAsDemo() {
+                const user = FitnessAPI.login(DEMO_USER.email, DEMO_USER.password, true);
+                AppRouter.enterApp(user);
+                showToast('Signed in as Demo Guest!');
+            },
+            logout() {
+                FitnessAPI.logout();
+                currentUser = null;
+                appState = null;
+                document.getElementById('app-shell').classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
+                this.switchTab('login');
+                showToast('Logged out successfully.');
+            }
+        };
+
+        /* ---------------- 3. AppRouter ---------------- */
+        const AppRouter = {
+            titles: {
+                overview: 'Overview Dashboard',
+                workouts: 'Workouts & Activity',
+                nutrition: 'Nutrition & Smart Food',
+                sleep: 'Sleep Schedule',
+                settings: 'Goals & Settings'
+            },
+            enterApp(user) {
+                currentUser = user;
+                appState = FitnessAPI.getState();
+                const initials = user.name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+                document.getElementById('sidebar-user-avatar').textContent = initials;
+                document.getElementById('sidebar-user-name').textContent = user.name;
+                document.getElementById('sidebar-user-email').textContent = user.email;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                this.navigate('overview');
+            },
+            navigate(view) {
+                document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
+                const target = document.getElementById(`view-${view}`);
+                if (target) target.classList.remove('hidden');
+                document.getElementById('page-title').textContent = this.titles[view] || 'PulseTrack';
+
+                // Active styles for desktop sidebar & mobile bottom nav
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.dataset.nav === view;
+                    btn.className = active
+                        ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 transition-all'
+                        : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all';
+                });
+                document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                    const active = btn.dataset.nav === view;
+                    btn.className = active
+                        ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold text-emerald-600'
+                        : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-400';
+                });
+
+                this.refreshCurrent(view);
+            },
+            refreshAll() {
+                DashboardModule.render();
+                WorkoutModule.render();
+                NutritionModule.render();
+                RecommendationsModule.render();
+                SleepModule.render();
+                SettingsModule.populate();
+            },
+            refreshCurrent(view) {
+                if (view === 'overview') { DashboardModule.render(); RecommendationsModule.renderOverviewPreview(); }
+                if (view === 'workouts') WorkoutModule.render();
+                if (view === 'nutrition') { NutritionModule.render(); RecommendationsModule.render(); }
+                if (view === 'sleep') SleepModule.render();
+                if (view === 'settings') SettingsModule.populate();
+            }
+        };
+
+        /* ---------------- 4. DashboardModule ---------------- */
+        const DashboardModule = {
+            chart: null,
+            chartMetric: 'calories',
+
+            addSteps(amount) {
+                appState.steps += amount;
+                FitnessAPI.saveState(appState);
+                this.render();
+                showToast(`+${amount} steps logged!`);
+            },
+            updateWater(delta) {
+                appState.waterGlasses = Math.max(0, Math.min(20, appState.waterGlasses + delta));
+                FitnessAPI.saveState(appState);
+                this.render();
+            },
+            switchChart(metric) {
+                this.chartMetric = metric;
+                ['calories', 'minutes', 'sleep'].forEach(m => {
+                    const btn = document.getElementById(`ov-chart-btn-${m}`);
+                    btn.className = m === metric
+                        ? 'px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm'
+                        : 'px-3 py-1 text-xs font-semibold rounded-lg text-slate-500';
+                });
+                this.renderChart();
+            },
+            render() {
+                const g = currentUser.goals;
+                const today = getTodayISO();
+                const todayW = appState.workouts.filter(w => w.date === today);
+                const calBurned = todayW.reduce((s, w) => s + Number(w.calories), 0);
+                const activeMin = todayW.reduce((s, w) => s + Number(w.duration), 0);
+                const calIntake = appState.meals.reduce((s, m) => s + Number(m.calories), 0);
+                const lastSleep = appState.sleepLogs[0] || { hours: 0, quality: 0 };
+
+                document.getElementById('ov-calories-burned').textContent = calBurned.toLocaleString();
+                document.getElementById('ov-goal-burned').textContent = g.caloriesBurned.toLocaleString();
+                document.getElementById('ov-active-minutes').textContent = activeMin;
+                document.getElementById('ov-goal-minutes').textContent = g.activeMinutes;
+                document.getElementById('ov-steps').textContent = appState.steps.toLocaleString();
+                document.getElementById('ov-goal-steps').textContent = `/ ${(g.steps / 1000).toFixed(g.steps % 1000 === 0 ? 0 : 1)}k`;
+                document.getElementById('ov-water').textContent = appState.waterGlasses;
+                document.getElementById('ov-goal-water').textContent = g.waterGlasses;
+                document.getElementById('ov-sleep-hours').textContent = lastSleep.hours ? `${lastSleep.hours}h` : '0h';
+                document.getElementById('ov-sleep-quality').textContent = lastSleep.quality ? `★ ${lastSleep.quality}/5` : 'No log';
+
+                const setProg = (id, val, goal) => {
+                    const pct = Math.min(100, Math.round((val / Math.max(goal, 1)) * 100));
+                    document.getElementById(`ov-prog-text-${id}`).textContent = `${pct}%`;
+                    document.getElementById(`ov-prog-bar-${id}`).style.width = `${pct}%`;
+                };
+                setProg('steps', appState.steps, g.steps);
+                setProg('calories', calBurned, g.caloriesBurned);
+                setProg('water', appState.waterGlasses, g.waterGlasses);
+                setProg('intake', calIntake, g.calorieIntake);
+                setProg('sleep', lastSleep.hours, g.sleepHours);
+
+                this.renderChart();
+            },
+            renderChart() {
+                const labels = [], data = [];
+                for (let i = 6; i >= 0; i--) {
+                    const iso = getOffsetISO(i);
+                    const d = new Date(iso + 'T12:00:00');
+                    labels.push(i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }));
+                    if (this.chartMetric === 'sleep') {
+                        const s = appState.sleepLogs.find(l => l.date === iso);
+                        data.push(s ? s.hours : 0);
+                    } else {
+                        const ws = appState.workouts.filter(w => w.date === iso);
+                        data.push(ws.reduce((sum, w) => sum + Number(this.chartMetric === 'calories' ? w.calories : w.duration), 0));
+                    }
+                }
+                const colors = { calories: '#10b981', minutes: '#0ea5e9', sleep: '#6366f1' };
+                const ctx = document.getElementById('overviewChart').getContext('2d');
+                if (this.chart) this.chart.destroy();
+                this.chart = new Chart(ctx, {
+                    type: this.chartMetric === 'sleep' ? 'line' : 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: this.chartMetric === 'sleep' ? 'rgba(99,102,241,0.15)' : colors[this.chartMetric],
+                            borderColor: colors[this.chartMetric],
+                            borderWidth: this.chartMetric === 'sleep' ? 2.5 : 0,
+                            fill: this.chartMetric === 'sleep',
+                            tension: 0.35,
+                            borderRadius: 8,
+                            barPercentage: 0.58
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 12 } } },
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#64748b', font: { size: 12 } } }
+                        }
+                    }
+                });
+            }
+        };
+
+        /* ---------------- 5. WorkoutModule (/api/workouts) ---------------- */
+        const WorkoutModule = {
+            badgeClass(type) {
+                return {
+                    Cardio: 'bg-orange-50 text-orange-600 border-orange-100',
+                    Strength: 'bg-violet-50 text-violet-600 border-violet-100',
+                    Flexibility: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                    Sports: 'bg-sky-50 text-sky-600 border-sky-100'
+                }[type] || 'bg-slate-100 text-slate-600';
+            },
+            add(workout) {
+                workout.id = 'w_' + Date.now();
+                appState.workouts.unshift(workout);
+                FitnessAPI.saveState(appState);
+                this.render();
+                DashboardModule.render();
+                showToast(`Logged "${workout.name}"!`);
+            },
+            remove(id) {
+                appState.workouts = appState.workouts.filter(w => w.id !== id);
+                FitnessAPI.saveState(appState);
+                this.render();
+                DashboardModule.render();
+                showToast('Workout removed');
+            },
+            render() {
+                const filter = document.getElementById('w-filter-type').value;
+                const list = filter === 'All' ? appState.workouts : appState.workouts.filter(w => w.type === filter);
+                document.getElementById('w-count-badge').textContent = `${list.length} Workout${list.length === 1 ? '' : 's'}`;
+                const tbody = document.getElementById('workout-list');
+                const empty = document.getElementById('workout-empty');
+                if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+                empty.classList.add('hidden');
+                tbody.innerHTML = list.map(w => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 pr-3 font-medium text-slate-900">${w.name}</td>
+                        <td class="py-3 px-3"><span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${this.badgeClass(w.type)}">${w.type}</span></td>
+                        <td class="py-3 px-3 text-xs font-medium text-slate-600">${w.intensity || 'Moderate'}</td>
+                        <td class="py-3 px-3 text-slate-600">${w.duration} min</td>
+                        <td class="py-3 px-3 font-semibold text-orange-600">${w.calories} kcal</td>
+                        <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${w.date}</td>
+                        <td class="py-3 pl-3 text-right">
+                            <button onclick="WorkoutModule.remove('${w.id}')" class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg hover:bg-rose-50"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        };
+
+        /* ---------------- 6. NutritionModule (/api/nutrition) ---------------- */
+        const NutritionModule = {
+            macroChart: null,
+            add(meal) {
+                meal.id = 'm_' + Date.now();
+                appState.meals.unshift(meal);
+                FitnessAPI.saveState(appState);
+                this.render();
+                RecommendationsModule.render();
+                DashboardModule.render();
+                showToast(`Added "${meal.name}" to your meal log!`);
+            },
+            remove(id) {
+                appState.meals = appState.meals.filter(m => m.id !== id);
+                FitnessAPI.saveState(appState);
+                this.render();
+                RecommendationsModule.render();
+                DashboardModule.render();
+                showToast('Meal removed');
+            },
+            render() {
+                const g = currentUser.goals;
+                const totalCal = appState.meals.reduce((s, m) => s + Number(m.calories), 0);
+                const protein = appState.meals.reduce((s, m) => s + Number(m.protein), 0);
+                const carbs = appState.meals.reduce((s, m) => s + Number(m.carbs), 0);
+                const fat = appState.meals.reduce((s, m) => s + Number(m.fat), 0);
+                const rem = Math.max(0, g.calorieIntake - totalCal);
+
+                document.getElementById('n-total-cal').textContent = totalCal.toLocaleString();
+                document.getElementById('n-goal-cal').textContent = g.calorieIntake.toLocaleString();
+                document.getElementById('n-remaining-cal').textContent = rem.toLocaleString();
+                document.getElementById('n-total-protein').textContent = `${protein}g`;
+                document.getElementById('n-goal-protein').textContent = g.protein;
+                document.getElementById('n-total-carbs').textContent = `${carbs}g`;
+                document.getElementById('n-total-fat').textContent = `${fat}g`;
+
+                const listEl = document.getElementById('meal-list');
+                const emptyEl = document.getElementById('meal-empty');
+                if (!appState.meals.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); }
+                else {
+                    emptyEl.classList.add('hidden');
+                    listEl.innerHTML = appState.meals.map(m => `
+                        <div class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg">
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">${m.name} <span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${m.type || 'Meal'}</span></p>
+                                <p class="text-xs text-slate-500 mt-0.5"><span class="text-emerald-600 font-medium">P: ${m.protein}g</span> &bull; <span class="text-sky-600 font-medium">C: ${m.carbs}g</span> &bull; <span class="text-amber-600 font-medium">F: ${m.fat}g</span></p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-semibold text-slate-700">${m.calories} kcal</span>
+                                <button onclick="NutritionModule.remove('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Macro Bar Chart
+                const ctx = document.getElementById('macroChart').getContext('2d');
+                if (this.macroChart) this.macroChart.destroy();
+                this.macroChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Protein (g)', 'Carbs (g)', 'Fat (g)'],
+                        datasets: [{
+                            label: 'Logged',
+                            data: [protein, carbs, fat],
+                            backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b'],
+                            borderRadius: 6,
+                            barThickness: 22
+                        }, {
+                            label: 'Goal',
+                            data: [g.protein, 225, 65],
+                            backgroundColor: ['#d1fae5', '#e0f2fe', '#fef3c7'],
+                            borderRadius: 6,
+                            barThickness: 22
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+                    }
+                });
+            }
+        };
+
+        /* ---------------- 7. RecommendationsModule (/api/recommendations) ---------------- */
+        const RecommendationsModule = {
+            category: 'All',
+            foodCatalog: [
+                { id: 'r1', name: 'Paneer Tikka & Mint Salad', category: 'High-Protein Recovery', mealType: 'Dinner', calories: 360, protein: 32, carbs: 14, fat: 18, note: 'Rich in casein protein for overnight recovery' },
+                { id: 'r2', name: 'Grilled Salmon & Asparagus', category: 'High-Protein Recovery', mealType: 'Dinner', calories: 420, protein: 38, carbs: 10, fat: 24, note: 'Omega-3 fatty acids + high lean protein' },
+                { id: 'r3', name: 'Moong Dal Soup & Roasted Veggies', category: 'Light Low-Calorie Dinner', mealType: 'Dinner', calories: 250, protein: 16, carbs: 36, fat: 4, note: 'Easy to digest, low calorie evening meal' },
+                { id: 'r4', name: 'Tofu & Broccoli Stir-Fry', category: 'Light Low-Calorie Dinner', mealType: 'Dinner', calories: 290, protein: 22, carbs: 24, fat: 11, note: 'Light, fiber-rich plant protein bowl' },
+                { id: 'r5', name: 'Banana & Almond Butter Toast', category: 'Balanced Energy Snack', mealType: 'Snack', calories: 240, protein: 8, carbs: 32, fat: 10, note: 'Quick sustained energy before workouts' },
+                { id: 'r6', name: 'Roasted Chana & Sprouts Chaat', category: 'Balanced Energy Snack', mealType: 'Snack', calories: 190, protein: 12, carbs: 28, fat: 3, note: 'Crunchy, nutrient-dense afternoon snack' },
+                { id: 'r7', name: 'Chicken & Brown Rice Power Bowl', category: 'Surplus Muscle-Build Meal', mealType: 'Lunch', calories: 640, protein: 48, carbs: 72, fat: 16, note: 'Complex carbs + protein to fuel muscle growth' },
+                { id: 'r8', name: 'Peanut Butter Berry Protein Shake', category: 'Surplus Muscle-Build Meal', mealType: 'Snack', calories: 520, protein: 38, carbs: 46, fat: 20, note: 'Calorie-dense post-workout recovery shake' }
+            ],
+            setCategory(cat) {
+                this.category = cat;
+                document.querySelectorAll('.rec-cat-btn').forEach(btn => {
+                    const active = btn.dataset.recCat === cat;
+                    btn.className = active
+                        ? 'rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500 text-white'
+                        : 'rec-cat-btn px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+                });
+                this.render();
+            },
+            getRanked() {
+                const g = currentUser.goals;
+                const totalCal = appState.meals.reduce((s, m) => s + Number(m.calories), 0);
+                const totalProtein = appState.meals.reduce((s, m) => s + Number(m.protein), 0);
+                const remCal = g.calorieIntake - totalCal;
+                const remProtein = g.protein - totalProtein;
+
+                let items = this.foodCatalog.map(food => {
+                    let score = 0;
+                    if (remCal > 0 && food.calories <= remCal + 80) score += 2;
+                    if (remCal < 350 && food.category === 'Light Low-Calorie Dinner') score += 4;
+                    if (remProtein > 25 && food.protein >= 25) score += 3;
+                    if (remCal > 600 && food.category === 'Surplus Muscle-Build Meal') score += 2;
+                    return { ...food, score };
+                }).sort((a, b) => b.score - a.score);
+
+                if (this.category !== 'All') items = items.filter(i => i.category === this.category);
+                return { items, remCal, remProtein };
+            },
+            logFood(id) {
+                const f = this.foodCatalog.find(x => x.id === id);
+                if (!f) return;
+                NutritionModule.add({ name: f.name, type: f.mealType, calories: f.calories, protein: f.protein, carbs: f.carbs, fat: f.fat });
+            },
+            cardHTML(f) {
+                return `
+                    <div class="bg-white rounded-xl p-4 border border-slate-100 shadow-sm flex flex-col justify-between card-hover">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${f.category}</span>
+                                <span class="text-xs font-bold text-slate-900">${f.calories} kcal</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">${f.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${f.note}</p>
+                            <p class="text-[11px] text-slate-600 mt-2 font-medium">
+                                <span class="text-emerald-600">P: ${f.protein}g</span> &bull;
+                                <span class="text-sky-600">C: ${f.carbs}g</span> &bull;
+                                <span class="text-amber-600">F: ${f.fat}g</span>
+                            </p>
+                        </div>
+                        <button onclick="RecommendationsModule.logFood('${f.id}')" class="mt-3 w-full py-2 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Log This Food
+                        </button>
+                    </div>
+                `;
+            },
+            render() {
+                const { items, remCal, remProtein } = this.getRanked();
+                document.getElementById('rec-gap-banner').textContent = remCal > 0
+                    ? `You have ${remCal} kcal and ${Math.max(0, remProtein)}g protein remaining today — here are your best matches:`
+                    : `Daily calorie goal reached! Consider light, high-protein or recovery options if still hungry.`;
+                document.getElementById('recommendations-grid').innerHTML = items.map(f => this.cardHTML(f)).join('');
+                this.renderOverviewPreview();
+            },
+            renderOverviewPreview() {
+                const { items, remCal, remProtein } = this.getRanked();
+                document.getElementById('ov-rec-summary').textContent = remCal > 0
+                    ? `Remaining today: ${remCal} kcal • ${Math.max(0, remProtein)}g protein needed`
+                    : `Calorie target met — light recovery picks suggested`;
+                document.getElementById('ov-recommendations-preview').innerHTML = items.slice(0, 3).map(f => this.cardHTML(f)).join('');
+            }
+        };
+
+        /* ---------------- 8. SleepModule (/api/sleep) ---------------- */
+        const SleepModule = {
+            chart: null,
+            updatePlanner() {
+                const bed = document.getElementById('sp-bedtime').value;
+                const wake = document.getElementById('sp-waketime').value;
+                const hrs = calcSleepHours(bed, wake);
+                const cycles = (hrs / 1.5).toFixed(1);
+                document.getElementById('sp-duration').textContent = formatHoursMins(hrs);
+                document.getElementById('sp-cycle-badge').textContent = `${cycles} Cycles`;
+
+                // Calculate 4, 5, and 6 90-minute cycles from bedtime
+                const [bh, bm] = bed.split(':').map(Number);
+                const recs = [4, 5, 6].map(c => {
+                    const total = (bh * 60 + bm + c * 90 + 15) % 1440; // +15m fall-asleep buffer
+                    const hh = String(Math.floor(total / 60)).padStart(2, '0');
+                    const mm = String(total % 60).padStart(2, '0');
+                    return `<div class="p-2 rounded-xl bg-white/10 border border-white/15">
+                        <span class="block text-sm font-bold">${hh}:${mm}</span>
+                        <span class="block text-[10px] text-indigo-100">${c * 1.5}h (${c} cycles)</span>
+                    </div>`;
+                }).join('');
+                document.getElementById('sp-recommendations').innerHTML = recs;
+            },
+            addLog(log) {
+                log.id = 's_' + Date.now();
+                log.hours = calcSleepHours(log.bedtime, log.waketime);
+                appState.sleepLogs = appState.sleepLogs.filter(s => s.date !== log.date);
+                appState.sleepLogs.unshift(log);
+                appState.sleepLogs.sort((a, b) => b.date.localeCompare(a.date));
+                FitnessAPI.saveState(appState);
+                this.render();
+                DashboardModule.render();
+                showToast(`Logged ${log.hours}h of sleep!`);
+            },
+            render() {
+                document.getElementById('sp-bedtime').value = currentUser.goals.targetBedtime || '22:30';
+                this.updatePlanner();
+
+                const logs = appState.sleepLogs;
+                const avg = logs.length ? (logs.reduce((s, l) => s + l.hours, 0) / logs.length).toFixed(1) : '0.0';
+                document.getElementById('sl-avg-badge').textContent = `Avg: ${avg}h`;
+
+                document.getElementById('sleep-list').innerHTML = logs.length
+                    ? logs.slice(0, 7).map(l => `
+                        <div class="py-2.5 flex items-center justify-between text-sm">
+                            <div>
+                                <p class="font-medium text-slate-900">${l.date} <span class="text-xs text-indigo-600 ml-1">${l.bedtime} – ${l.waketime}</span></p>
+                                ${l.notes ? `<p class="text-xs text-slate-500">${l.notes}</p>` : ''}
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-slate-900">${l.hours}h</span>
+                                <span class="block text-[11px] text-amber-500">${'★'.repeat(l.quality)}${'☆'.repeat(5 - l.quality)}</span>
+                            </div>
+                        </div>`).join('')
+                    : `<p class="py-6 text-center text-sm text-slate-400">No sleep logs yet. Record last night's sleep above!</p>`;
+
+                // Weekly Sleep Chart
+                const labels = [], data = [];
+                for (let i = 6; i >= 0; i--) {
+                    const iso = getOffsetISO(i);
+                    const d = new Date(iso + 'T12:00:00');
+                    labels.push(i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }));
+                    const match = logs.find(l => l.date === iso);
+                    data.push(match ? match.hours : 0);
+                }
+                const ctx = document.getElementById('sleepChart').getContext('2d');
+                if (this.chart) this.chart.destroy();
+                this.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Hours Slept',
+                            data,
+                            backgroundColor: data.map(h => h >= currentUser.goals.sleepHours ? '#6366f1' : '#a5b4fc'),
+                            borderRadius: 8,
+                            barPercentage: 0.58
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, max: 11, grid: { color: '#f1f5f9' } }
+                        }
+                    }
+                });
+
+                // Tailored Sleep Hygiene Tips
+                const tips = Number(avg) < 6.5
+                    ? [
+                        { icon: 'fa-clock', title: 'Move Bedtime Earlier', text: 'Your average is under 6.5h. Aim for 30 minutes earlier tonight.' },
+                        { icon: 'fa-mobile-screen-button', title: 'Digital Sunset', text: 'Avoid bright screens 45 minutes before bed to boost melatonin.' },
+                        { icon: 'fa-mug-hot', title: 'Skip Late Caffeine', text: 'Stop caffeine intake at least 8 hours before your target bedtime.' }
+                    ]
+                    : [
+                        { icon: 'fa-circle-check', title: 'Great Sleep Consistency', text: `You're averaging ${avg}h per night! Keep your wake time steady.` },
+                        { icon: 'fa-temperature-low', title: 'Cool Room Environment', text: 'Maintain a bedroom temperature around 18–20°C for deeper cycles.' },
+                        { icon: 'fa-sun', title: 'Morning Sunlight', text: 'Get 10 minutes of natural light shortly after waking to anchor your rhythm.' }
+                    ];
+                document.getElementById('sleep-tips-list').innerHTML = tips.map(t => `
+                    <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 flex gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-500 text-white flex items-center justify-center flex-shrink-0 text-xs"><i class="fa-solid ${t.icon}"></i></span>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-900">${t.title}</h4>
+                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${t.text}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        /* ---------------- 9. SettingsModule (/api/goals) ---------------- */
+        const SettingsModule = {
+            populate() {
+                if (!currentUser) return;
+                const g = currentUser.goals;
+                document.getElementById('set-cal-intake').value = g.calorieIntake;
+                document.getElementById('set-protein').value = g.protein;
+                document.getElementById('set-cal-burn').value = g.caloriesBurned;
+                document.getElementById('set-active-min').value = g.activeMinutes;
+                document.getElementById('set-steps').value = g.steps;
+                document.getElementById('set-water').value = g.waterGlasses;
+                document.getElementById('set-sleep-hours').value = g.sleepHours;
+                document.getElementById('set-bedtime').value = g.targetBedtime;
+            },
+            save(goals) {
+                currentUser = FitnessAPI.updateGoals(goals);
+                AppRouter.refreshAll();
+                showToast('Goals saved & dashboard updated!');
+            },
+            resetDemo() {
+                appState = FitnessAPI.resetData();
+                AppRouter.refreshAll();
+                showToast('Account data reset to defaults.');
+            }
+        };
+
+        /* ---------------- Event Listeners & Boot ---------------- */
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            AuthModule.hideError();
+            try {
+                const user = FitnessAPI.login(
+                    document.getElementById('login-email').value,
+                    document.getElementById('login-password').value,
+                    document.getElementById('login-remember').checked
+                );
+                AppRouter.enterApp(user);
+                showToast(`Welcome back, ${user.name.split(' ')[0]}!`);
+            } catch (err) { AuthModule.showError(err.message); }
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            AuthModule.hideError();
+            const pw = document.getElementById('signup-password').value;
+            if (pw !== document.getElementById('signup-confirm').value) return AuthModule.showError('Passwords do not match.');
+            try {
+                const user = FitnessAPI.register({
+                    name: document.getElementById('signup-name').value,
+                    email: document.getElementById('signup-email').value,
+                    password: pw,
+                    goals: {
+                        steps: parseInt(document.getElementById('signup-goal-steps').value, 10) || DEFAULT_GOALS.steps,
+                        calorieIntake: parseInt(document.getElementById('signup-goal-calories').value, 10) || DEFAULT_GOALS.calorieIntake
+                    }
+                });
+                e.target.reset();
+                AppRouter.enterApp(user);
+                showToast('Account created! Welcome to PulseTrack.');
+            } catch (err) { AuthModule.showError(err.message); }
+        });
+
+        document.getElementById('workout-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            WorkoutModule.add({
+                name: document.getElementById('w-name').value.trim(),
+                type: document.getElementById('w-type').value,
+                intensity: document.getElementById('w-intensity').value,
+                duration: parseInt(document.getElementById('w-duration').value, 10),
+                calories: parseInt(document.getElementById('w-calories').value, 10),
+                date: document.getElementById('w-date').value
+            });
+            e.target.reset();
+            document.getElementById('w-date').value = getTodayISO();
+        });
+
+        document.getElementById('meal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            NutritionModule.add({
+                name: document.getElementById('m-name').value.trim(),
+                type: document.getElementById('m-type').value,
+                calories: parseInt(document.getElementById('m-calories').value, 10),
+                protein: parseInt(document.getElementById('m-protein').value, 10) || 0,
+                carbs: parseInt(document.getElementById('m-carbs').value, 10) || 0,
+                fat: parseInt(document.getElementById('m-fat').value, 10) || 0
+            });
+            e.target.reset();
+        });
+
+        document.getElementById('sleep-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            SleepModule.addLog({
+                date: document.getElementById('sl-date').value,
+                bedtime: document.getElementById('sl-bedtime').value,
+                waketime: document.getElementById('sl-waketime').value,
+                quality: parseInt(document.getElementById('sl-quality').value, 10),
+                notes: document.getElementById('sl-notes').value.trim()
+            });
+            document.getElementById('sl-notes').value = '';
+        });
+
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            SettingsModule.save({
+                calorieIntake: parseInt(document.getElementById('set-cal-intake').value, 10),
+                protein: parseInt(document.getElementById('set-protein').value, 10),
+                caloriesBurned: parseInt(document.getElementById('set-cal-burn').value, 10),
+                activeMinutes: parseInt(document.getElementById('set-active-min').value, 10),
+                steps: parseInt(document.getElementById('set-steps').value, 10),
+                waterGlasses: parseInt(document.getElementById('set-water').value, 10),
+                sleepHours: parseFloat(document.getElementById('set-sleep-hours').value),
+                targetBedtime: document.getElementById('set-bedtime').value
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+            });
+            document.getElementById('w-date').value = getTodayISO();
+            document.getElementById('sl-date').value = getTodayISO();
+
+            const activeUser = FitnessAPI.getCurrentUser();
+            if (activeUser) AppRouter.enterApp(activeUser);
+        });
+    </script>
+</body>
+</html>
